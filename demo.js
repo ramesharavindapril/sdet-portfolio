@@ -43,4 +43,54 @@ const navigation = new IntersectionObserver(entries => {
   }
 }, {rootMargin: "-18% 0px -60%"});
 
-document.querySelectorAll("#work, #experience, #skills").forEach(section => navigation.observe(section));
+document.querySelectorAll("#work, #agentic, #experience, #skills").forEach(section => navigation.observe(section));
+
+const agentScenario = document.querySelector("#agent-scenario");
+const runButton = document.querySelector("#agent-run");
+const runStatus = document.querySelector("#agent-status");
+const runOutput = document.querySelector("#agent-output");
+const stages = [...document.querySelectorAll(".agent-stages li")];
+const examples = {
+  contract: [
+    "Claude Code · Trace the changed response field to its consumers and the OpenAPI contract.",
+    "Codex · Draft a contract assertion for the previously required field.",
+    "Cursor · Review the assertion against the consumer fixture. The fixture still expects the field.",
+    "Release blocked · Resolve the contract mismatch and rerun the gate."
+  ],
+  ui: [
+    "Claude Code · Map the updated patient workflow and identify the affected browser paths.",
+    "Codex · Draft a focused Playwright regression check for successful completion.",
+    "Cursor · Review user-facing assertions and reuse the existing patient fixture.",
+    "Ready for review · The sample browser and component checks pass."
+  ],
+  flaky: [
+    "Claude Code · Inspect the failure context and isolate the intermittent wait.",
+    "Codex · Replace the fixed delay with a condition tied to visible page state.",
+    "Cursor · Review the locator and confirm the assertion still checks the intended behavior.",
+    "Hold for evidence · Require repeated clean runs before lifting the gate."
+  ]
+};
+
+runButton.addEventListener("click", async () => {
+  const messages = examples[agentScenario.value];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  runButton.disabled = true;
+  agentScenario.disabled = true;
+  runOutput.replaceChildren();
+  stages.forEach(stage => stage.removeAttribute("data-state"));
+
+  for (const [index, stage] of stages.entries()) {
+    stage.dataset.state = "running";
+    runStatus.textContent = stage.textContent + "…";
+    if (!reduceMotion) await new Promise(resolve => setTimeout(resolve, 420));
+    const line = document.createElement("li");
+    line.textContent = messages[index];
+    runOutput.append(line);
+    stage.dataset.state = "done";
+  }
+
+  runStatus.textContent = "Simulation complete.";
+  runButton.textContent = "Run again";
+  agentScenario.disabled = false;
+  runButton.disabled = false;
+});

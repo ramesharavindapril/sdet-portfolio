@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><div class="site-header shell">
 <a class="brand" href="#top">RA<span>.</span></a>
-<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
+<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#agentic">AI workflow</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
 <a class="contact-link" href="#contact">Get in touch</a>
 </div></header>
 <main id="main">
@@ -25,7 +25,7 @@
 <p class="intro">7+ years in quality engineering, from browser and API automation to distributed video validation and CI guardrails for AI-generated code.</p>
 <div class="hero-actions">
 <a class="button" href="#work">Explore StreamGuard</a>
-<a class="secondary-button" href="#experience">View experience</a>
+<a class="secondary-button" href="#agentic">Run the AI workflow</a>
 </div>
 </div>
 <figure class="portrait">
@@ -83,6 +83,36 @@
 </div>
 </section>
 
+<section class="agent-section section" id="agentic" aria-labelledby="agent-title">
+<div class="shell">
+<p class="eyebrow">Agentic quality engineering</p>
+<h2 id="agent-title">From code change to release decision.</h2>
+<p class="section-lead">Explore how I approach AI-assisted test design, failure triage, and release guardrails.</p>
+<div class="agent-layout">
+<div class="agents">
+<article><h3>Claude Code</h3><p>Trace requirements across a codebase, identify affected workflows, and draft a focused test plan using the available project context.</p></article>
+<article><h3>Codex</h3><p>Translate a test plan into targeted automation changes, run the relevant checks, and review the resulting diff and test evidence.</p></article>
+<article><h3>Cursor</h3><p>Refine assertions in the editor, extend existing fixtures, and inspect generated changes alongside the code they exercise.</p></article>
+</div>
+<div class="agent-console">
+<p class="eyebrow">Simulated QA run</p>
+<label for="agent-scenario">Change to review</label>
+<select id="agent-scenario">
+<option value="contract">Breaking API response change</option>
+<option value="ui">Patient workflow update</option>
+<option value="flaky">Intermittent browser test failure</option>
+</select>
+<button class="button" id="agent-run" type="button">Run QA workflow</button>
+<ol class="agent-stages" aria-label="Workflow progress">
+<li>Inspect change</li><li>Plan checks</li><li>Review evidence</li><li>Decide release</li>
+</ol>
+<p id="agent-status" role="status">Ready to run.</p>
+<ol id="agent-output" aria-label="QA run results"></ol>
+</div>
+</div>
+</div>
+</section>
+
 <section class="shell history section" id="experience">
 <p class="eyebrow">Career</p>
 <h2>Experience</h2>
@@ -125,7 +155,7 @@
 <div><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, SQL</dd></div>
 <div><dt>CI/CD and DevOps</dt><dd>GitHub Actions, Jenkins, Docker, Maven, Git, AWS EKS, Temporal</dd></div>
 <div><dt>Test design</dt><dd>BDD, TDD, shift-left testing, mutation testing, API fuzzing, property-based testing</dd></div>
-<div><dt>AI development and video QA</dt><dd>Claude Code, MCP servers, Cursor AI, test generation, AI code guardrails, OpenCV, Whisper, FFmpeg, Grounding DINO, DINOv2, MediaPipe</dd></div>
+<div><dt>AI development and video QA</dt><dd>Claude Code, Codex, MCP servers, Cursor AI, test generation, AI code guardrails, OpenCV, Whisper, FFmpeg, Grounding DINO, DINOv2, MediaPipe</dd></div>
 <div><dt>Compliance</dt><dd>SOC 2, HIPAA, automated audit trails, deployment gates, rollback</dd></div>
 <div><dt>Delivery</dt><dd>Agile/Scrum, JIRA defect lifecycle, sprint-level automation roadmap ownership</dd></div>
 </dl>

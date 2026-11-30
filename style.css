@@ -192,3 +192,40 @@ section[id], footer[id] { scroll-margin-top: 7rem; }
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+/* Agent workflow */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(#8be9ff15 1px, transparent 1px), linear-gradient(90deg, #8be9ff15 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  mask-image: radial-gradient(ellipse at 70% 35%, black, transparent 75%);
+}
+.agent-section { background: radial-gradient(ellipse at 85% 20%, #2f2462, transparent 65%), #0e172a; }
+.agent-section h2 { max-width: 16ch; }
+.agent-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 1.5rem; margin-top: 2rem; }
+.agents { display: grid; align-content: start; gap: .75rem; }
+.agents article, .agent-console { padding: 1.1rem; border: 1px solid #52608d; border-radius: .75rem; background: #101a2cee; }
+.agents h3 { color: #d9cfff; }
+.agents p { margin-bottom: 0; }
+.agent-console .button { margin-top: 1rem; font: inherit; font-weight: 800; border: 0; cursor: pointer; }
+.agent-console .button:disabled { opacity: .65; cursor: progress; }
+.agent-stages { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+.agent-stages li { padding: .55rem .3rem; text-align: center; font-size: .875rem; border: 1px solid var(--line); border-radius: .35rem; }
+.agent-stages [data-state="running"] { color: #fff; background: #493b83; border-color: #c2b4ff; }
+.agent-stages [data-state="done"] { color: var(--lime); background: #123b42; border-color: #4e9e9a; }
+#agent-status { color: var(--lime); font-family: ui-monospace, monospace; }
+#agent-output { padding-left: 1.3rem; }
+#agent-output li + li { margin-top: .55rem; }
+@media (max-width: 740px) { .agent-layout { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .agent-stages { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero::before { animation: grid-motion 10s linear infinite; }
+  .agent-stages li { transition: background .25s, border-color .25s; }
+  #agent-output li { animation: arrive .25s ease-out both; }
+  @keyframes grid-motion { to { background-position: 3rem 3rem; } }
+}
