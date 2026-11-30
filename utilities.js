@@ -1,4 +1,4 @@
-import {openDialog, wireDialog} from "./recruiter.js";
+import {openDialog, wireDialog} from "./recruiter.js?v=avatar-direct";
 
 const palette = document.querySelector("#command-dialog");
 const search = document.querySelector("#command-search");

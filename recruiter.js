@@ -32,40 +32,15 @@ let introLoaded = false;
 const speechButton = document.querySelector("#avatar-speech");
 const avatarStatus = document.querySelector("#avatar-status");
 const portrait = document.querySelector("#speaking-avatar");
-const synthesis = window.speechSynthesis;
-let utterance;
-let avatarClip;
-let playingClip = false;
-const meet = document.querySelector("#meet");
-meet.disabled = true;
-const introMediaConfig = fetch("assets/media.json")
-  .then(response => response.json())
-  .catch(() => ({}))
-  .then(media => {
-    if (media.avatarAudio) {
-      avatarClip = new Audio();
-      avatarClip.preload = "none";
-      avatarClip.src = "assets/audio/avatar.mp3";
-      avatarClip.addEventListener("ended", () => stopSpeech());
-      avatarStatus.textContent = "Hear my introduction in my cloned voice.";
-    }
-    meet.disabled = false;
-    return media;
-  });
+const avatarClip = new Audio();
+avatarClip.preload = "none";
+avatarClip.src = document.querySelector("#avatar-audio-link").href;
+let playback = 0;
 
-function introIdleMessage() {
-  return avatarClip ? "Hear my introduction in my cloned voice." : "Spoken introduction uses your browser’s voice.";
-}
-
-function stopSpeech(message = introIdleMessage()) {
-  if (playingClip) {
-    playingClip = false;
-    avatarClip.pause();
-    avatarClip.currentTime = 0;
-  }
-  const previous = utterance;
-  utterance = undefined;
-  if (previous) synthesis.cancel();
+function stopSpeech(message = "Hear my 27-second introduction.") {
+  playback++;
+  avatarClip.pause();
+  if (avatarClip.readyState > 0) avatarClip.currentTime = 0;
   portrait.classList.remove("speaking");
   speechButton.textContent = "Hear introduction again";
   avatarStatus.textContent = message;
@@ -73,60 +48,32 @@ function stopSpeech(message = introIdleMessage()) {
 
 function speakIntro() {
   document.dispatchEvent(new Event("portfolio:avatar-speech"));
-  if (!avatarClip) {
-    speakWithBrowser();
-    return;
-  }
-  playingClip = true;
+  const attempt = ++playback;
   speechButton.textContent = "Stop speaking";
   avatarStatus.textContent = "Starting spoken introduction…";
   avatarClip.play().then(() => {
-    if (!playingClip) return;
+    if (attempt !== playback) return;
     portrait.classList.add("speaking");
     avatarStatus.textContent = "Speaking · Ramesh’s cloned voice";
   }).catch(() => {
-    if (!playingClip) return;
-    stopSpeech();
-    speakWithBrowser();
+    if (attempt === playback) stopSpeech("Playback was unavailable here. Open the audio separately to listen.");
   });
 }
 
-function speakWithBrowser() {
-  if (!synthesis || !window.SpeechSynthesisUtterance) {
-    speechButton.hidden = true;
-    avatarStatus.textContent = "Spoken audio is unavailable in this browser.";
-    return;
-  }
-  const speech = new SpeechSynthesisUtterance(document.querySelector("#avatar-transcript").textContent.trim());
-  speech.lang = "en-IN";
-  utterance = speech;
-  speechButton.textContent = "Stop speaking";
-  avatarStatus.textContent = "Starting spoken introduction…";
-  speech.onstart = () => {
-    if (utterance !== speech) return;
-    portrait.classList.add("speaking");
-    avatarStatus.textContent = "Speaking · Browser voice";
-  };
-  speech.onend = () => { if (utterance === speech) stopSpeech(); };
-  speech.onerror = () => {
-    if (utterance === speech) stopSpeech("Spoken audio is unavailable.");
-  };
-  synthesis.speak(speech);
-}
-
+avatarClip.addEventListener("ended", () => stopSpeech());
 speechButton.addEventListener("click", () => {
-  if (utterance || playingClip) stopSpeech();
+  if (speechButton.textContent === "Stop speaking") stopSpeech();
   else speakIntro();
 });
 document.addEventListener("portfolio:narration", () => {
-  if (utterance || playingClip) stopSpeech();
+  if (!avatarClip.paused) stopSpeech();
 });
-meet.addEventListener("click", async () => {
+document.querySelector("#meet").addEventListener("click", async () => {
   openDialog(intro);
   speakIntro();
   if (introLoaded) return;
   introLoaded = true;
-  const media = await introMediaConfig;
+  const media = await fetch("assets/media.json").then(response => response.json()).catch(() => ({}));
   if (!media.intro) return;
   const video = document.createElement("video");
   video.controls = true;
@@ -142,12 +89,12 @@ meet.addEventListener("click", async () => {
   }
   video.addEventListener("error", () => { introMedia.textContent = "Intro video unavailable."; });
   video.src = "assets/video/intro.mp4";
-  video.addEventListener("play", () => { if (utterance || playingClip) stopSpeech(); });
+  video.addEventListener("play", () => { stopSpeech(); });
   introMedia.replaceChildren(video);
   introMedia.hidden = false;
 });
 intro.addEventListener("close", () => {
-  if (utterance || playingClip) stopSpeech();
+  stopSpeech();
   intro.querySelector("video")?.pause();
 });
 

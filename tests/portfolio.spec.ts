@@ -64,31 +64,18 @@ test("guided tour can pause, resume, skip and stop", async ({page}) => {
   await expect(page.getByRole("button", {name: "Guided tour"})).toBeFocused();
 });
 
-test("portrait starts the spoken intro, traps focus, and stops on Escape", async ({page}) => {
-  await page.addInitScript(() => {
-    const mock = {
-      speak(utterance: SpeechSynthesisUtterance) {
-        document.documentElement.dataset.spoken = utterance.text;
-        utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-      },
-      cancel() { delete document.documentElement.dataset.spoken; }
-    };
-    Object.defineProperty(window, "speechSynthesis", {value: mock});
-  });
-  await page.route("**/assets/media.json", route => route.fulfill({json: {intro: false, audio: []}}));
+test("avatar dialog traps focus and returns it after Escape", async ({page}) => {
   await page.goto("./");
-  const trigger = page.getByRole("button", {name: "Meet Ramesh"});
+  const trigger = page.getByRole("button", {name: /Meet Ramesh/});
   await trigger.click();
   const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
-  await expect(dialog.getByText("Speaking · Browser voice")).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-spoken", /Playwright.*StreamGuard.*Codex/);
-  await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", {name: "Stop speaking"})).toBeFocused();
+  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("link", {name: "Open audio separately"})).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(page.locator("html")).not.toHaveAttribute("data-spoken", /./);
   await expect(trigger).toBeFocused();
 });
 
@@ -196,7 +183,7 @@ test("portrait plays the published cloned voice and hides the transcript", async
   const manifest = await (await request.get("./assets/media.json")).json();
   test.skip(!manifest.avatarAudio, "Cloned avatar audio has not been generated");
   await page.goto("./");
-  const audioResponse = page.waitForResponse(response => response.url().endsWith("/assets/audio/avatar.mp3"));
+  const audioResponse = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/assets/audio/avatar.mp3"));
   await page.getByRole("button", {name: /Meet Ramesh/}).click();
   expect((await audioResponse).ok()).toBe(true);
   const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});

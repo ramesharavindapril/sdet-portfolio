@@ -24,9 +24,8 @@
 <link rel="stylesheet" href="style.css">
 <script src="demo.js" defer></script>
 <script src="narration.js" type="module"></script>
-<script src="recruiter.js" type="module"></script>
 <script src="twin.js" type="module"></script>
-<script src="utilities.js" type="module"></script>
+<script src="utilities.js?v=avatar-direct" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -258,8 +257,9 @@
 <button type="button" class="dialog-close" autofocus>Close</button>
 <div class="avatar-intro">
   <span class="avatar-picture" id="speaking-avatar"><img src="assets/ramesh-aravind-520.jpg" width="64" height="64" alt=""></span>
-  <div><p id="avatar-status" role="status">Spoken introduction uses your browser’s voice.</p>
-  <button class="secondary-button" id="avatar-speech" type="button">Hear introduction again</button></div>
+  <div><p id="avatar-status" role="status">Hear my 27-second introduction.</p>
+  <button class="secondary-button" id="avatar-speech" type="button">Hear introduction again</button>
+  <a id="avatar-audio-link" href="assets/audio/avatar.mp3?v=avatar-direct" target="_blank" rel="noopener">Open audio separately</a></div>
 </div>
 <p id="avatar-transcript" hidden>Hi, I’m Ramesh Aravind, a Senior SDET in Bengaluru. I build browser and API tests with Playwright and TypeScript, and CI quality gates that help teams catch regressions earlier. I built StreamGuard to automate thirty-four video QA checks. I use Claude Code, Codex, and Cursor to investigate changes, draft tests, and review the evidence before a release.</p>
 <div id="intro-media" hidden></div>

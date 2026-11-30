@@ -348,3 +348,5 @@ dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050
   .avatar-picture.speaking { animation: avatar-voice 1.4s ease-out infinite alternate; }
   @keyframes avatar-voice { to { box-shadow: 0 0 0 .48rem color-mix(in srgb, var(--lime) 18%, transparent); } }
 }
+#meet { scroll-margin-top: 12rem; }
+#avatar-audio-link { display: inline-block; margin: .35rem .25rem; }
