@@ -68,11 +68,14 @@ test("role fit reorders and restores existing content", async ({page}) => {
   await expect(skill).toHaveText("Test automation");
   const ai = page.getByRole("button", {name: "AI-assisted QA", exact: true});
   await ai.click();
-  await expect(skill).toHaveText("AI development and video QA");
+  await expect(page.locator(".skill-grid .fit-match").filter({hasText: "CI/CD and DevOps"})).toBeVisible();
+  await expect(page.locator(".skill-grid .fit-match").filter({hasText: "AI development and video QA"})).toBeVisible();
   await expect(page.locator("#projects > section").first()).toHaveAttribute("id", "agentic");
   await expect(page.locator(".job").first().locator("li").first()).toContainText("acceptance criteria");
   await ai.click();
   await expect(skill).toHaveText("Test automation");
+  await page.getByRole("button", {name: "CI/CD quality gates", exact: true}).click();
+  await expect(page.locator(".skill-grid .fit-match").filter({hasText: "CI/CD and DevOps"})).toBeVisible();
 });
 
 test("command palette finds a fuzzy command and opens it from the keyboard", async ({page}) => {
@@ -176,4 +179,29 @@ test("the pet roams horizontally and stumbles only with motion enabled", async (
   await page.locator("#contact").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
   await expect(pet).toHaveClass(/guide-stumbling/);
   await expect(pet).not.toHaveClass(/guide-stumbling/);
+});
+
+test("StreamGuard and the skills list reflect the deployment stack", async ({page}) => {
+  await page.goto("./");
+  const work = page.locator("#work .case-layout");
+  for (const tool of ["Temporal", "Docker", "Kubernetes", "AWS EKS"]) {
+    await expect(work).toContainText(tool);
+  }
+  const devops = page.locator("#skills .skill-grid > div").filter({hasText: "CI/CD and DevOps"});
+  await expect(devops.locator("dd")).toHaveText("GitHub Actions, Jenkins, Docker, Kubernetes (AWS EKS), Temporal, Maven, Git");
+
+  await page.getByRole("textbox", {name: "Your question"}).fill("What is your Docker / Kubernetes / Temporal experience?");
+  await page.getByRole("button", {name: "Ask", exact: true}).click();
+  await expect(page.locator("#twin-answer")).toHaveText(
+    "StreamGuard runs as Docker images on Kubernetes (AWS EKS) with Temporal workflows."
+  );
+});
+
+test("résumé download uses v3 when that PDF is supplied", async ({page, request}) => {
+  const v3Path = "assets/Ramesh_Aravind_Senior_SDET_v3.pdf";
+  const pdf = await request.head(`./${v3Path}`);
+  test.skip(pdf.status() === 404, "The replacement v3 résumé PDF has not been supplied");
+  expect(pdf.ok()).toBe(true);
+  await page.goto("./");
+  await expect(page.getByRole("link", {name: "Download résumé (PDF)"})).toHaveAttribute("href", v3Path);
 });
