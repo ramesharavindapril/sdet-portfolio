@@ -249,3 +249,38 @@ button:disabled { cursor: default; }
 .tour-controls p { margin-top: 0; }
 .tour-controls label { margin-top: .5rem; }
 .tour-active { outline: 2px solid var(--lime); outline-offset: -2px; }
+.header-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.site-header { flex-wrap: wrap; padding-block: .5rem; }
+button.secondary-button, .role-fit button, .dialog-close {
+  color: var(--text); background: var(--panel); border: 1px solid #657d9c;
+  font: inherit; border-radius: .45rem; cursor: pointer;
+}
+button.secondary-button { font-weight: 700; }
+.role-fit { grid-column: 1 / -1; grid-row: 2; }
+.role-fit button, .dialog-close { padding: .4rem .7rem; margin: .2rem .25rem .2rem 0; }
+.role-fit button[aria-pressed="true"], #skim-toggle[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
+#fit-status:empty { display: none; }
+.skill-grid .fit-match, .job li.fit-match { border-inline-start: .2rem solid var(--lime); padding-inline-start: .6rem; }
+#projects > .fit-match { border-inline-start: .2rem solid var(--lime); }
+dialog {
+  background: var(--base); color: var(--text); border: 1px solid var(--line);
+  border-radius: .8rem; padding: 1.2rem; width: min(42rem, calc(100% - 2rem));
+}
+dialog::backdrop { background: #050810d9; }
+dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
+dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050810; }
+.skim nav, .skim .contact-link, .skim #tour-start, .skim #hero > :not(.metrics),
+.skim #projects, .skim #experience, .skim #skills, .skim #contact > :not(.contact-actions) { display: none; }
+.skim #hero, .skim #contact { padding-block: 1rem; }
+.skim #skim-summary { margin-block: 1rem; }
+.pipeline-demo { margin: 1rem 0; }
+.pipeline-demo .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; list-style: none; padding: 0; }
+.pipeline-demo li { padding: .35rem .2rem; text-align: center; font-size: .875rem; border: 1px solid var(--line); border-radius: .25rem; }
+.pipeline-demo [data-gate="reached"] { border-color: var(--lime); color: var(--lime); }
+.pipeline-demo [data-gate="blocked"] { border-color: #ffc083; color: #ffc083; }
+.gate-track { background: var(--line); padding: .2rem; border-radius: 1rem; }
+.gate-track span { display: block; width: 25%; height: .3rem; border-radius: 1rem; background: var(--lime); transform: translateX(calc(var(--gate-position, 0%) * 4)); }
+.pipeline-demo figcaption { margin-top: .55rem; color: var(--muted); }
+#agent-verdict meter { width: 6rem; }
+@media (prefers-reduced-motion: no-preference) { .gate-track span { transition: transform .3s ease; } }
+@media (max-width: 640px) { .role-fit { grid-row: 3; } }

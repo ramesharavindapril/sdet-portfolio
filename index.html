@@ -9,13 +9,17 @@
 <link rel="stylesheet" href="style.css">
 <script src="demo.js" defer></script>
 <script src="narration.js" type="module"></script>
+<script src="recruiter.js" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><div class="site-header shell">
 <a class="brand" href="#top">RA<span>.</span></a>
 <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#agentic">AI workflow</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
+<div class="header-tools">
 <button type="button" id="tour-start" disabled>Guided tour</button>
+<button type="button" id="skim-toggle" aria-pressed="false">Skim mode (30s)</button>
+</div>
 <a class="contact-link" href="#contact">Get in touch</a>
 </div></header>
 <main id="main">
@@ -29,7 +33,14 @@
 <div class="hero-actions">
 <a class="button" href="#work">Explore StreamGuard</a>
 <a class="secondary-button" href="#agentic">Run the AI workflow</a>
+<button class="secondary-button" id="meet" type="button">Meet Ramesh</button>
 </div>
+</div>
+<div class="role-fit" aria-label="Role fit">
+<button type="button" data-fit="browser" aria-pressed="false">Playwright + TypeScript</button>
+<button type="button" data-fit="ai" aria-pressed="false">AI-assisted QA</button>
+<button type="button" data-fit="ci" aria-pressed="false">CI/CD quality gates</button>
+<p id="fit-status" role="status"></p>
 </div>
 <figure class="portrait">
 <img src="assets/ramesh-aravind.jpg" width="1100" height="825" alt="Portrait of Ramesh Aravind">
@@ -41,7 +52,14 @@
 </aside>
 </section>
 
-<section class="work" id="work" aria-labelledby="work-title">
+<section id="skim-summary" class="shell" aria-labelledby="skim-title" hidden>
+<h2 id="skim-title">Ramesh Aravind</h2>
+<p>Senior SDET, Quality &amp; Automation · JoulestoWatts Business Solutions · Hinge Health</p>
+<h3>Selected achievements</h3>
+<ul><li>Built a four-layer CI/CD pipeline with 22 checks.</li><li>Built StreamGuard to automate video quality review.</li><li>Moved patient UI coverage to parallel Playwright and Cypress runs.</li></ul>
+</section>
+<div id="projects">
+<section class="work" data-tags="ai ci" id="work" aria-labelledby="work-title">
 <div class="shell">
 <p class="eyebrow">Featured case study · Hinge Health</p>
 <h2 id="work-title">StreamGuard</h2>
@@ -81,14 +99,18 @@
 </div>
 <div>
 <h3>Four layers of release checks</h3>
+<figure class="pipeline-demo" aria-describedby="gate-caption">
 <ol class="pipeline"><li>Pre-commit</li><li>Local</li><li>CI</li><li>Post-deploy</li></ol>
+<div class="gate-track" aria-hidden="true"><span></span></div>
+<figcaption id="gate-caption">Example release gate: a mutation survives in CI, so the change is held before post-deploy.</figcaption>
+</figure>
 <p>The pipeline runs 22 checks, including mutation testing, API fuzzing and OpenAPI schema validation. Parallelizing GitHub Actions stages and removing redundant sequential checks brought CI from 15 to 10 minutes.</p>
 </div>
 </div>
 </div>
 </section>
 
-<section class="agent-section section" id="agentic" aria-labelledby="agent-title">
+<section class="agent-section section" data-tags="ai" id="agentic" aria-labelledby="agent-title">
 <div class="shell">
 <p class="eyebrow">Agentic quality engineering</p>
 <h2 id="agent-title">From code change to release decision.</h2>
@@ -114,11 +136,16 @@
 </ol>
 <p id="agent-status" role="status">Ready to run.</p>
 <ol id="agent-output" aria-label="QA run results"></ol>
+<div id="agent-verdict" hidden>
+<p><strong id="agent-confidence"></strong> <meter min="0" max="100" value="0" aria-label="Simulated release confidence"></meter></p>
+<p id="release-verdict"></p><ul id="release-evidence"></ul>
+</div>
 </div>
 </div>
 </div>
 </section>
 
+</div>
 <section class="shell history section" id="experience">
 <p class="eyebrow">Career</p>
 <h2>Experience</h2>
@@ -126,27 +153,27 @@
 <article class="job">
 <div><p class="dates">Mar 2025 – Present · Bengaluru</p><h3>Senior SDET, Quality &amp; Automation</h3><p>JoulestoWatts Business Solutions<br>Client: Hinge Health · Healthcare SaaS</p></div>
 <ul>
-<li>Own the UI, API and integration test strategy for patient-facing surfaces, covering 26+ microservice endpoints.</li>
-<li>Replaced a single-threaded Selenium suite with Playwright for patient end-to-end flows and Cypress for component regression. Parallel cross-browser coverage spans Chrome, Firefox and Safari.</li>
-<li>Automated diagnosis and re-triggering for recurring flaky CI failures.</li>
-<li>Enforce SOC 2 and HIPAA release controls with SHA-verified audit trails, non-bypassable deployment gates and automated rollback. No compliance gaps were flagged on releases.</li>
-<li>Write testable acceptance criteria with product and backend engineers so defects surface at the unit and component levels.</li>
+<li data-tags="browser">Own the UI, API and integration test strategy for patient-facing surfaces, covering 26+ microservice endpoints.</li>
+<li data-tags="browser">Replaced a single-threaded Selenium suite with Playwright for patient end-to-end flows and Cypress for component regression. Parallel cross-browser coverage spans Chrome, Firefox and Safari.</li>
+<li data-tags="ci">Automated diagnosis and re-triggering for recurring flaky CI failures.</li>
+<li data-tags="ci">Enforce SOC 2 and HIPAA release controls with SHA-verified audit trails, non-bypassable deployment gates and automated rollback. No compliance gaps were flagged on releases.</li>
+<li data-tags="ai browser">Write testable acceptance criteria with product and backend engineers so defects surface at the unit and component levels.</li>
 </ul>
 </article>
 <article class="job">
 <div><p class="dates">Jan 2024 – Nov 2024 · Bengaluru</p><h3>SDET (Contract)</h3><p>Adobe India · Enterprise SaaS</p></div>
 <ul>
-<li>Owned Selenium WebDriver automation for the Adobe Admin Console across 5+ production releases, covering user management, licence allocation and enterprise entitlements with TestNG and Cucumber BDD.</li>
+<li data-tags="browser">Owned Selenium WebDriver automation for the Adobe Admin Console across 5+ production releases, covering user management, licence allocation and enterprise entitlements with TestNG and Cucumber BDD.</li>
 <li>Built REST Assured and Postman suites for payment and order processing. They caught three critical contract mismatches before production.</li>
-<li>Integrated regression into Jenkins, reducing manual QA effort by 30% and supporting weekly releases. Kept defect closure under 48 hours through structured JIRA triage.</li>
+<li data-tags="ci">Integrated regression into Jenkins, reducing manual QA effort by 30% and supporting weekly releases. Kept defect closure under 48 hours through structured JIRA triage.</li>
 </ul>
 </article>
 <article class="job">
 <div><p class="dates">Mar 2019 – Nov 2023 · Chennai</p><h3>Automation Test Engineer</h3><p>Tech Mahindra · Banking &amp; E-Commerce</p></div>
 <ul>
-<li>Designed Selenium frameworks and reusable component libraries using Cucumber BDD, TestNG, JUnit and Page Object Model. Provided cross-browser coverage across 10+ production releases.</li>
+<li data-tags="browser">Designed Selenium frameworks and reusable component libraries using Cucumber BDD, TestNG, JUnit and Page Object Model. Provided cross-browser coverage across 10+ production releases.</li>
 <li>Owned REST API validation for core banking and marketplace workflows, catching data integrity issues at the service layer.</li>
-<li>Managed the JIRA defect lifecycle across teams and used structured triage to improve release predictability.</li>
+<li data-tags="ci">Managed the JIRA defect lifecycle across teams and used structured triage to improve release predictability.</li>
 </ul>
 </article>
 <p class="education"><strong>Bachelor of Engineering</strong> · MCE, Tiruchirapalli · 2013–2017</p>
@@ -158,14 +185,14 @@
 <h2>Skills</h2>
 <div class="narration" data-narration="skills"></div>
 <dl class="skill-grid">
-<div><dt>Test automation</dt><dd>Selenium WebDriver, Playwright, Cypress, TestNG, JUnit, Cucumber BDD, Page Object Model</dd></div>
-<div><dt>API and backend</dt><dd>REST Assured, Postman, OpenAPI schema validation, contract testing, data integrity checks</dd></div>
-<div><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, SQL</dd></div>
-<div><dt>CI/CD and DevOps</dt><dd>GitHub Actions, Jenkins, Docker, Maven, Git, AWS EKS, Temporal</dd></div>
-<div><dt>Test design</dt><dd>BDD, TDD, shift-left testing, mutation testing, API fuzzing, property-based testing</dd></div>
-<div><dt>AI development and video QA</dt><dd>Claude Code, Codex, MCP servers, Cursor AI, test generation, AI code guardrails, OpenCV, Whisper, FFmpeg, Grounding DINO, DINOv2, MediaPipe</dd></div>
-<div><dt>Compliance</dt><dd>SOC 2, HIPAA, automated audit trails, deployment gates, rollback</dd></div>
-<div><dt>Delivery</dt><dd>Agile/Scrum, JIRA defect lifecycle, sprint-level automation roadmap ownership</dd></div>
+<div data-tags="browser"><dt>Test automation</dt><dd>Selenium WebDriver, Playwright, Cypress, TestNG, JUnit, Cucumber BDD, Page Object Model</dd></div>
+<div data-tags="ci"><dt>API and backend</dt><dd>REST Assured, Postman, OpenAPI schema validation, contract testing, data integrity checks</dd></div>
+<div data-tags="browser"><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, SQL</dd></div>
+<div data-tags="ci"><dt>CI/CD and DevOps</dt><dd>GitHub Actions, Jenkins, Docker, Maven, Git, AWS EKS, Temporal</dd></div>
+<div data-tags="ci"><dt>Test design</dt><dd>BDD, TDD, shift-left testing, mutation testing, API fuzzing, property-based testing</dd></div>
+<div data-tags="ai"><dt>AI development and video QA</dt><dd>Claude Code, Codex, MCP servers, Cursor AI, test generation, AI code guardrails, OpenCV, Whisper, FFmpeg, Grounding DINO, DINOv2, MediaPipe</dd></div>
+<div data-tags="ci"><dt>Compliance</dt><dd>SOC 2, HIPAA, automated audit trails, deployment gates, rollback</dd></div>
+<div data-tags="ai"><dt>Delivery</dt><dd>Agile/Scrum, JIRA defect lifecycle, sprint-level automation roadmap ownership</dd></div>
 </dl>
 </div>
 </section>
@@ -176,6 +203,11 @@
 <p>For Senior SDET, quality platform and AI-assisted automation roles.</p>
 <div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a></div>
 </footer>
+<dialog id="intro-dialog" aria-labelledby="avatar-title">
+<h2 id="avatar-title">Meet Ramesh</h2>
+<button type="button" class="dialog-close" autofocus>Close</button>
+<div id="intro-media"><p role="status">Intro video coming soon.</p></div>
+</dialog>
 <div id="tour-controls" class="tour-controls" hidden>
 <p id="tour-status" role="status"></p>
 <button id="tour-pause" type="button">Pause</button>
