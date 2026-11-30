@@ -71,12 +71,20 @@ const examples = {
   ]
 };
 
+const verdict = document.querySelector("#agent-verdict");
+const assessments = {
+  contract: {score: 35, verdict: "Hold", evidence: ["Required response field changed", "Consumer fixture depends on the field", "Contract gate failed"]},
+  ui: {score: 92, verdict: "Ship", evidence: ["Patient path exercised", "Sample browser check passed", "Sample component check passed"]},
+  flaky: {score: 62, verdict: "Hold", evidence: ["Intermittent wait isolated", "Condition-based assertion proposed", "Repeat-run evidence pending"]}
+};
+
 runButton.addEventListener("click", async () => {
   const messages = examples[agentScenario.value];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   runButton.disabled = true;
   agentScenario.disabled = true;
   runOutput.replaceChildren();
+  verdict.hidden = true;
   stages.forEach(stage => stage.removeAttribute("data-state"));
 
   for (const [index, stage] of stages.entries()) {
@@ -89,7 +97,17 @@ runButton.addEventListener("click", async () => {
     stage.dataset.state = "done";
   }
 
-  runStatus.textContent = "Simulation complete.";
+  const result = assessments[agentScenario.value];
+  verdict.querySelector("#agent-confidence").textContent = `Simulated confidence: ${result.score}/100`;
+  verdict.querySelector("meter").value = result.score;
+  verdict.querySelector("#release-verdict").textContent = `Verdict: ${result.verdict}`;
+  verdict.querySelector("ul").replaceChildren(...result.evidence.map(item => {
+    const line = document.createElement("li");
+    line.textContent = item;
+    return line;
+  }));
+  verdict.hidden = false;
+  runStatus.textContent = `Simulation complete. ${result.verdict}.`;
   runButton.textContent = "Run again";
   agentScenario.disabled = false;
   runButton.disabled = false;
