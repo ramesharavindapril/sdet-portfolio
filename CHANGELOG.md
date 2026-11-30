@@ -1,5 +1,13 @@
 # Changelog
 
+## StreamGuard stack and skills alignment
+
+- `index.html` updates the StreamGuard case study, Hinge Health experience, DevOps skills and role-fit tags, and page metadata.
+- `assets/narration.json` updates the StreamGuard script. **Re-record `assets/audio/work.mp3`** to match before relying on the spoken version.
+- `assets/twin-knowledge.json` updates the StreamGuard stack answer and adds Docker, Kubernetes, and Temporal coverage.
+- `tests/portfolio.spec.ts` checks the stack, role-fit highlighting, AI twin answer, and v3 résumé link when the replacement PDF is present.
+- `CHANGELOG.md` records these changes and the narration follow-up.
+
 ## Portfolio companion
 
 - Consolidated section narration into a floating companion with scroll tracking, animated movement, voice controls, and an opt-in scroll narration mode.
