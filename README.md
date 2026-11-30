@@ -28,7 +28,7 @@ Place the avatar assets in `assets/video/`:
 - `intro-poster.jpg` for the 16:9 JPEG preview.
 - `intro.vtt` for English WebVTT captions.
 
-In `assets/media.json`, add each delivered narration ID to the `audio` array and set `intro`, `poster`, and `captions` to `true` as their files arrive. This lets the static site skip network requests for missing files. Commit the media and manifest together. The guided tour plays available clips in page order and lets visitors opt out of following the sections.
+In `assets/media.json`, add each delivered narration ID to the `audio` array and set `intro`, `poster`, and `captions` to `true` as their files arrive. This lets the static site skip network requests for missing files. Commit the media and manifest together. The guided tour plays available clips in the original section order and lets visitors opt out of following the sections.
 
 ## Browser tests
 

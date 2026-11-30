@@ -27,6 +27,7 @@ function stopTour() {
   audio.pause();
   current = undefined;
   controls.hidden = true;
+  pause.disabled = false;
   render();
   start.focus();
 }
@@ -40,6 +41,7 @@ async function play(clip) {
   }
   status.textContent = `Now playing: ${clip.title}`;
   if (touring && follow.checked) clip.section.scrollIntoView({behavior: "instant", block: "start"});
+  pause.disabled = touring;
   try {
     await audio.play();
   } catch {
@@ -49,8 +51,12 @@ async function play(clip) {
     clip.feedback.textContent = "Narration unavailable.";
     start.disabled = !clips.some(item => item.available);
     if (touring) next();
+  } finally {
+    if (pending === request) {
+      pause.disabled = false;
+      render();
+    }
   }
-  render();
 }
 
 function next() {
@@ -74,7 +80,7 @@ start.addEventListener("click", () => {
 });
 pause.addEventListener("click", () => {
   if (audio.paused && current) void play(current);
-  else { audio.pause(); status.textContent = "Tour paused."; }
+  else { audio.pause(); status.textContent = "Tour paused."; render(); }
 });
 document.querySelector("#tour-skip").addEventListener("click", next);
 document.querySelector("#tour-stop").addEventListener("click", stopTour);
