@@ -11,11 +11,11 @@
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header shell">
+<header class="masthead"><div class="site-header shell">
 <a class="brand" href="#top">RA<span>.</span></a>
 <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
 <a class="contact-link" href="#contact">Get in touch</a>
-</header>
+</div></header>
 <main id="main">
 <section class="hero shell" aria-labelledby="intro">
 <div>
@@ -23,8 +23,14 @@
 <h1 id="intro">Ramesh<br>Aravind<span>.</span></h1>
 <p class="lead">I build automated systems that catch regressions early and make releases easier to trust.</p>
 <p class="intro">7+ years in quality engineering, from browser and API automation to distributed video validation and CI guardrails for AI-generated code.</p>
-<a class="button" href="#work">Explore my work</a>
+<div class="hero-actions">
+<a class="button" href="#work">Explore StreamGuard</a>
+<a class="secondary-button" href="#experience">View experience</a>
 </div>
+</div>
+<figure class="portrait">
+<img src="assets/ramesh-aravind.jpg" width="1100" height="825" alt="Portrait of Ramesh Aravind">
+</figure>
 <aside class="metrics" aria-label="Selected engineering outcomes">
 <div><strong>&lt;30 min</strong><p>To detect post-deploy regressions, down from four days</p></div>
 <div><strong>34</strong><p>Manual video QA checks automated with StreamGuard</p></div>
@@ -52,6 +58,7 @@
 <label for="scenario">Sample video</label>
 <select id="scenario"><option value="ready">Ready for review</option><option value="timing">Timing and caption issues</option><option value="visual">Frame and phase issues</option></select>
 <p id="demo-status" role="status">4 of 4 sample checks passed.</p>
+<div class="check-meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 <ul id="results" class="results">
 <li><strong>Frame quality</strong><span class="result-state">Pass</span><small>Frames meet the sample quality criteria.</small></li>
 <li><strong>Audio sync</strong><span class="result-state">Pass</span><small>Audio aligns with the video.</small></li>
