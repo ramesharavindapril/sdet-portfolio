@@ -95,22 +95,3 @@ theme.addEventListener("click", () => {
   setTheme(mode);
   localStorage.setItem("portfolio-theme", mode);
 });
-
-const toast = document.querySelector("#pitch-status");
-let dismissToast;
-document.querySelector("#copy-pitch").addEventListener("click", async () => {
-  const pitch = [
-    "Ramesh Aravind · Senior SDET, Bengaluru",
-    "Playwright, TypeScript, GitHub Actions and AI-assisted QA",
-    "Cut regression detection from four days to under 30 minutes and automated 34 video QA checks."
-  ].join("\n");
-  toast.hidden = false;
-  try {
-    await navigator.clipboard.writeText(pitch);
-    toast.textContent = "Pitch copied.";
-  } catch {
-    toast.textContent = pitch;
-  }
-  clearTimeout(dismissToast);
-  if (toast.textContent === "Pitch copied.") dismissToast = setTimeout(() => { toast.hidden = true; }, 3000);
-});

@@ -271,7 +271,7 @@ dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
 @media (max-width: 640px) { .role-fit { grid-row: 3; } }
 
 .twin-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
-.twin-suggestions button, #command-results button, #copy-pitch {
+.twin-suggestions button, #command-results button {
   font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
   border-radius: .4rem; padding: .45rem .65rem; cursor: pointer;
 }
@@ -281,9 +281,7 @@ dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
 }
 #command-results { list-style: none; padding: 0; max-height: 45vh; overflow: auto; }
 #command-results button { text-align: start; width: 100%; margin-block: .2rem; }
-.toast { white-space: pre-line; padding: .6rem; border: 1px solid var(--line); border-radius: .4rem; width: fit-content; }
 .skim #twin { display: none; }
-.skim #contact > .toast:not([hidden]) { display: block; }
 [data-theme="light"] {
   color-scheme: light;
   --base: #f5f8ff; --panel: #e6edf9; --text: #101c33; --muted: #344961; --lime: #00695e; --line: #7085a0;
