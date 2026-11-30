@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ramesh Aravind, Senior SDET in Bengaluru. Explore StreamGuard, AI-assisted quality engineering, and CI/CD automation.">
+<meta name="theme-color" content="#111815">
+<title>Ramesh Aravind | Senior SDET</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header shell">
+<a class="brand" href="#top">RA<span>.</span></a>
+<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
+<a class="contact-link" href="#contact">Get in touch</a>
+</header>
+<main id="main">
+<section class="hero shell" aria-labelledby="intro">
+<div>
+<p class="eyebrow">Senior SDET · Bengaluru, India</p>
+<h1 id="intro">Ramesh<br>Aravind<span>.</span></h1>
+<p class="lead">I build automated systems that catch regressions early and make releases easier to trust.</p>
+<p class="intro">7+ years in quality engineering, from browser and API automation to distributed video validation and CI guardrails for AI-generated code.</p>
+<a class="button" href="#work">Explore my work</a>
+</div>
+<aside class="metrics" aria-label="Selected engineering outcomes">
+<div><strong>&lt;30 min</strong><p>To detect post-deploy regressions, down from four days</p></div>
+<div><strong>34</strong><p>Manual video QA checks automated with StreamGuard</p></div>
+<div><strong>40%</strong><p>Faster UI feedback with parallel cross-browser runs</p></div>
+</aside>
+</section>
+
+<section class="work" id="work" aria-labelledby="work-title">
+<div class="shell">
+<p class="eyebrow">Featured case study · Hinge Health</p>
+<h2 id="work-title">StreamGuard</h2>
+<p class="section-lead">Automated QA for generated exercise videos.</p>
+<div class="case-layout">
+<div>
+<h3>From manual review to distributed validation</h3>
+<p>Manual video review was slowing releases. I built a distributed Python framework triggered after video generation on AWS EKS. It automated all 34 manual checks across frame quality, audio sync, caption accuracy and exercise-phase detection.</p>
+<p>Temporal orchestrates the workflow. The validation stack uses OpenCV, Whisper and FFmpeg alongside computer vision and ML checks.</p>
+<h3>Validating consistency across assets</h3>
+<p>I led the Next-Gen Stream Guard RFC and laid out a phased plan for generation-aware validation. I built and presented a cross-asset validator combining Grounding DINO, DINOv2, MediaPipe, identity and clothing checks. During the model audit I flagged that the InsightFace weights were limited to non-commercial use and proposed YuNet and SFace as replacements.</p>
+</div>
+<div class="demo">
+<p class="eyebrow">Interactive sample</p>
+<h3>Video validation report</h3>
+<p>Explore a sample exercise video report with simulated results.</p>
+<label for="scenario">Sample video</label>
+<select id="scenario"><option value="ready">Ready for review</option><option value="timing">Timing and caption issues</option><option value="visual">Frame and phase issues</option></select>
+<p id="demo-status" role="status">4 of 4 sample checks passed.</p>
+<ul id="results" class="results">
+<li><strong>Frame quality</strong><span class="result-state">Pass</span><small>Frames meet the sample quality criteria.</small></li>
+<li><strong>Audio sync</strong><span class="result-state">Pass</span><small>Audio aligns with the video.</small></li>
+<li><strong>Caption accuracy</strong><span class="result-state">Pass</span><small>Captions match the spoken instructions.</small></li>
+<li><strong>Exercise phases</strong><span class="result-state">Pass</span><small>The expected movement phases are present.</small></li>
+</ul>
+<noscript><p>Enable JavaScript to switch sample reports.</p></noscript>
+</div>
+</div>
+<div class="ai-case">
+<div>
+<p class="eyebrow">AI-assisted quality engineering</p>
+<h3>Testing 2.0</h3>
+<p>I use Claude Code, MCP servers and Cursor AI to accelerate framework work and test generation. I’m building standards for using those tools in SDET work, backed by the same merge gates as other code changes.</p>
+</div>
+<div>
+<h3>Four layers of release checks</h3>
+<ol class="pipeline"><li>Pre-commit</li><li>Local</li><li>CI</li><li>Post-deploy</li></ol>
+<p>The pipeline runs 22 checks, including mutation testing, API fuzzing and OpenAPI schema validation. Parallelizing GitHub Actions stages and removing redundant sequential checks brought CI from 15 to 10 minutes.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="shell history section" id="experience">
+<p class="eyebrow">Career</p>
+<h2>Experience</h2>
+<article class="job">
+<div><p class="dates">Mar 2025 – Present · Bengaluru</p><h3>Senior SDET, Quality &amp; Automation</h3><p>JoulestoWatts Business Solutions<br>Client: Hinge Health · Healthcare SaaS</p></div>
+<ul>
+<li>Own the UI, API and integration test strategy for patient-facing surfaces, covering 26+ microservice endpoints.</li>
+<li>Replaced a single-threaded Selenium suite with Playwright for patient end-to-end flows and Cypress for component regression. Parallel cross-browser coverage spans Chrome, Firefox and Safari.</li>
+<li>Automated diagnosis and re-triggering for recurring flaky CI failures.</li>
+<li>Enforce SOC 2 and HIPAA release controls with SHA-verified audit trails, non-bypassable deployment gates and automated rollback. No compliance gaps were flagged on releases.</li>
+<li>Write testable acceptance criteria with product and backend engineers so defects surface at the unit and component levels.</li>
+</ul>
+</article>
+<article class="job">
+<div><p class="dates">Jan 2024 – Nov 2024 · Bengaluru</p><h3>SDET (Contract)</h3><p>Adobe India · Enterprise SaaS</p></div>
+<ul>
+<li>Owned Selenium WebDriver automation for the Adobe Admin Console across 5+ production releases, covering user management, licence allocation and enterprise entitlements with TestNG and Cucumber BDD.</li>
+<li>Built REST Assured and Postman suites for payment and order processing. They caught three critical contract mismatches before production.</li>
+<li>Integrated regression into Jenkins, reducing manual QA effort by 30% and supporting weekly releases. Kept defect closure under 48 hours through structured JIRA triage.</li>
+</ul>
+</article>
+<article class="job">
+<div><p class="dates">Mar 2019 – Nov 2023 · Chennai</p><h3>Automation Test Engineer</h3><p>Tech Mahindra · Banking &amp; E-Commerce</p></div>
+<ul>
+<li>Designed Selenium frameworks and reusable component libraries using Cucumber BDD, TestNG, JUnit and Page Object Model. Provided cross-browser coverage across 10+ production releases.</li>
+<li>Owned REST API validation for core banking and marketplace workflows, catching data integrity issues at the service layer.</li>
+<li>Managed the JIRA defect lifecycle across teams and used structured triage to improve release predictability.</li>
+</ul>
+</article>
+<p class="education"><strong>Bachelor of Engineering</strong> · MCE, Tiruchirapalli · 2013–2017</p>
+</section>
+
+<section class="skills section" id="skills">
+<div class="shell">
+<p class="eyebrow">Technical toolkit</p>
+<h2>Skills</h2>
+<dl class="skill-grid">
+<div><dt>Test automation</dt><dd>Selenium WebDriver, Playwright, Cypress, TestNG, JUnit, Cucumber BDD, Page Object Model</dd></div>
+<div><dt>API and backend</dt><dd>REST Assured, Postman, OpenAPI schema validation, contract testing, data integrity checks</dd></div>
+<div><dt>Languages</dt><dd>Java, Python, TypeScript, JavaScript, SQL</dd></div>
+<div><dt>CI/CD and DevOps</dt><dd>GitHub Actions, Jenkins, Docker, Maven, Git, AWS EKS, Temporal</dd></div>
+<div><dt>Test design</dt><dd>BDD, TDD, shift-left testing, mutation testing, API fuzzing, property-based testing</dd></div>
+<div><dt>AI development and video QA</dt><dd>Claude Code, MCP servers, Cursor AI, test generation, AI code guardrails, OpenCV, Whisper, FFmpeg, Grounding DINO, DINOv2, MediaPipe</dd></div>
+<div><dt>Compliance</dt><dd>SOC 2, HIPAA, automated audit trails, deployment gates, rollback</dd></div>
+<div><dt>Delivery</dt><dd>Agile/Scrum, JIRA defect lifecycle, sprint-level automation roadmap ownership</dd></div>
+</dl>
+</div>
+</section>
+</main>
+<footer id="contact" class="shell section">
+<h2>Get in touch</h2>
+<p>For Senior SDET, quality platform and AI-assisted automation roles.</p>
+<div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a></div>
+</footer>
+</body>
+</html>
