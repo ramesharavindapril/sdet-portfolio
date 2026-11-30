@@ -1,0 +1,9 @@
+[
+  {"keywords":["biggest win","impact","achievement","regression","30 minutes"],"answer":"I cut post-deploy regression detection from four days to under 30 minutes with a four-layer pipeline. I also built StreamGuard, which automated 34 manual video QA checks."},
+  {"keywords":["ai-generated","ai generated","guardrails","codex","claude","cursor","testing 2.0"],"answer":"I run AI-generated changes through the same checks as other changes. My four-layer pipeline covers pre-commit, local, CI, and post-deploy, with checks including mutation testing and OpenAPI schema validation."},
+  {"keywords":["playwright","browser","cypress","selenium","typescript"],"answer":"I use Playwright for patient end-to-end flows and Cypress for component regression. Moving from a single-threaded Selenium suite to parallel cross-browser runs made UI feedback 40% faster."},
+  {"keywords":["looking for","role","hire","contact","opportunity"],"answer":"I’m interested in Senior SDET, quality platform, and AI-assisted automation roles. You can reach me using the contact links below."},
+  {"keywords":["streamguard","video","captions","whisper","opencv"],"answer":"I built StreamGuard to run distributed video checks after generation on AWS EKS. It checks frame quality, audio sync, caption accuracy, and exercise phases. The stack includes Python, Temporal, OpenCV, Whisper, and FFmpeg."},
+  {"keywords":["compliance","hipaa","soc 2","rollback","audit"],"answer":"I support SOC 2 and HIPAA release controls with SHA-verified audit trails, deployment gates, and automated rollback."},
+  {"keywords":["jenkins","github actions","ci/cd","pipeline","release"],"answer":"I run 22 checks across pre-commit, local, CI, and post-deploy. Parallelizing GitHub Actions and removing redundant sequential checks brought CI from 15 to 10 minutes."}
+]

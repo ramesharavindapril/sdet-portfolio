@@ -4,12 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ramesh Aravind, Senior SDET in Bengaluru. Explore StreamGuard, AI-assisted quality engineering, and CI/CD automation.">
-<meta name="theme-color" content="#111815">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ramesh Aravind | Senior SDET">
+<meta property="og:description" content="Quality engineering, StreamGuard, and AI-assisted release automation.">
+<meta property="og:url" content="https://ramesharavindapril.github.io/sdet-portfolio/">
+<meta property="og:image" content="https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg">
+<meta property="og:image:alt" content="Portrait of Ramesh Aravind">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ramesh Aravind | Senior SDET">
+<meta name="twitter:description" content="Quality engineering, StreamGuard, and AI-assisted release automation.">
+<meta name="twitter:image" content="https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg">
+<meta name="twitter:image:alt" content="Portrait of Ramesh Aravind">
+<link rel="canonical" href="https://ramesharavindapril.github.io/sdet-portfolio/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Ramesh Aravind","jobTitle":"Senior SDET","url":"https://ramesharavindapril.github.io/sdet-portfolio/","image":"https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg","sameAs":["https://www.linkedin.com/in/ramesh-aravind-b13436296/","https://github.com/ramesharavindapril"]}
+</script>
 <title>Ramesh Aravind | Senior SDET</title>
 <link rel="stylesheet" href="style.css">
 <script src="demo.js" defer></script>
 <script src="narration.js" type="module"></script>
 <script src="recruiter.js" type="module"></script>
+<script src="twin.js" type="module"></script>
+<script src="utilities.js" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -19,6 +36,9 @@
 <div class="header-tools">
 <button type="button" id="tour-start" disabled>Guided tour</button>
 <button type="button" id="skim-toggle" aria-pressed="false">Skim mode (30s)</button>
+<button type="button" id="command-open" aria-keyshortcuts="Control+K Meta+K">Commands</button>
+<button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+<a href="assets/Ramesh_Aravind_Senior_SDET.pdf" download>Download résumé (PDF)</a>
 </div>
 <a class="contact-link" href="#contact">Get in touch</a>
 </div></header>
@@ -196,13 +216,40 @@
 </dl>
 </div>
 </section>
+<section class="shell section" id="twin">
+<h2>Ask my AI twin</h2>
+<p>Answers are drawn from my resume.</p>
+<div class="twin-suggestions" aria-label="Suggested questions">
+<button type="button">Biggest win?</button>
+<button type="button">How do you test AI-generated code?</button>
+<button type="button">Why Playwright?</button>
+<button type="button">What are you looking for?</button>
+</div>
+<form id="twin-form">
+<label for="twin-question">Your question</label>
+<input id="twin-question" name="question" maxlength="200" required>
+<button class="button" type="submit">Ask</button>
+</form>
+<p id="twin-answer" role="status"></p>
+</section>
 </main>
 <footer id="contact" class="shell section">
 <h2>Get in touch</h2>
 <div class="narration" data-narration="contact"></div>
 <p>For Senior SDET, quality platform and AI-assisted automation roles.</p>
-<div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a></div>
+<div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a>
+<a href="assets/Ramesh_Aravind_Senior_SDET.pdf" download>Download résumé (PDF)</a>
+<button type="button" id="copy-pitch">Copy my pitch</button></div>
+<p id="pitch-status" class="toast" role="status" hidden></p>
 </footer>
+<dialog id="command-dialog" aria-labelledby="command-title">
+<h2 id="command-title">Commands</h2>
+<button type="button" class="dialog-close">Close</button>
+<label for="command-search">Search commands</label>
+<input id="command-search" type="search" placeholder="Try “skim” or “experience”" autofocus>
+<ul id="command-results"></ul>
+<p id="command-empty" role="status" hidden>No matching commands.</p>
+</dialog>
 <dialog id="intro-dialog" aria-labelledby="avatar-title">
 <h2 id="avatar-title">Meet Ramesh</h2>
 <button type="button" class="dialog-close" autofocus>Close</button>

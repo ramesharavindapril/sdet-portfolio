@@ -284,3 +284,38 @@ dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050
 #agent-verdict meter { width: 6rem; }
 @media (prefers-reduced-motion: no-preference) { .gate-track span { transition: transform .3s ease; } }
 @media (max-width: 640px) { .role-fit { grid-row: 3; } }
+
+.twin-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.twin-suggestions button, #command-results button, #copy-pitch {
+  font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: .45rem .65rem; cursor: pointer;
+}
+#twin-form input, #command-search {
+  font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+  border-radius: .4rem; padding: .55rem; width: min(100%, 30rem); margin: .25rem .4rem .35rem 0;
+}
+#command-results { list-style: none; padding: 0; max-height: 45vh; overflow: auto; }
+#command-results button { text-align: start; width: 100%; margin-block: .2rem; }
+.toast { white-space: pre-line; padding: .6rem; border: 1px solid var(--line); border-radius: .4rem; width: fit-content; }
+.skim #twin { display: none; }
+.skim #contact > .toast:not([hidden]) { display: block; }
+[data-theme="light"] {
+  color-scheme: light;
+  --base: #f5f8ff; --panel: #e6edf9; --text: #101c33; --muted: #344961; --lime: #00695e; --line: #7085a0;
+}
+[data-theme="light"] body { background: radial-gradient(ellipse 55rem 32rem at 86% 13rem, #d7e7fa, transparent 74%), var(--base); }
+[data-theme="light"] .masthead { background: rgb(245 248 255 / .96); }
+[data-theme="light"] .button { background: var(--lime); color: #fff; }
+[data-theme="light"] .button:hover { background: #00564e; }
+[data-theme="light"] .metrics div, [data-theme="light"] .work, [data-theme="light"] .agent-section,
+[data-theme="light"] .agents article, [data-theme="light"] .agent-console { background: var(--panel); }
+[data-theme="light"] .agents h3 { color: #402d80; }
+[data-theme="light"] .agent-stages [data-state="done"] { background: #d3efe9; }
+[data-theme="light"] .pipeline-demo [data-gate="blocked"], [data-theme="light"] .needs-review .result-state { color: #833a00; }
+[data-theme="light"] :focus-visible { outline-color: #724300; }
+@media (max-width: 420px) {
+  .site-header { gap: .35rem; }
+  .header-tools { gap: .25rem; }
+  section[id], footer[id], #testing { scroll-margin-top: 12rem; }
+  .pipeline-demo .pipeline { grid-template-columns: repeat(2, 1fr); }
+}
