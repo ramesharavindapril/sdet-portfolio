@@ -1,243 +1,163 @@
 const avatar = document.querySelector("#guide-avatar");
-const guide = document.querySelector("#portfolio-guide");
-const panel = document.querySelector("#guide-panel");
-const invitation = document.querySelector("#guide-invitation");
-const closeButton = document.querySelector("#guide-close");
-const buttons = [...document.querySelectorAll("[data-guide]")];
-const sectionLabel = document.querySelector("#guide-section");
-const listen = document.querySelector("#guide-listen");
-const pause = document.querySelector("#guide-pause");
-const stop = document.querySelector("#guide-stop");
-const mute = document.querySelector("#guide-mute");
-const follow = document.querySelector("#guide-follow");
+const body = avatar.querySelector(".guide-body");
+const label = avatar.querySelector(".guide-label");
 const status = document.querySelector("#guide-status");
-const audioLink = document.querySelector("#guide-audio");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const audio = new Audio();
 audio.preload = "none";
 
-const content = fetch("assets/narration.json?v=companion")
-  .then(response => response.json())
-  .then(items => new Map(items.map(item => [item.id, item])))
-  .catch(() => new Map());
-
-const sections = buttons.map(button => ({
-  id: button.dataset.guide,
-  element: document.getElementById(button.dataset.guide),
-  title: button.textContent
-}));
-let current = sections[0];
-let playing;
-let paused = false;
+let sections = [];
 let muted = false;
+let current;
+let pending;
+let speaking;
 let utterance;
-let request = 0;
-let scheduled;
-let targetSection;
-let stopTracking;
-let animation;
+let playback = 0;
+let timer;
 let frame;
+let shake;
+let lastShake = -Infinity;
+let lastY = scrollY;
+let hasScrolled = false;
 
-function render() {
-  avatar.setAttribute("aria-expanded", String(!panel.hidden));
-  avatar.setAttribute("aria-label", panel.hidden ? "Open portfolio companion" : "Close portfolio companion");
-  const speaking = Boolean(playing && !paused);
-  guide.classList.toggle("guide-speaking", speaking);
-  listen.hidden = Boolean(playing);
-  pause.hidden = stop.hidden = !playing;
-  pause.textContent = paused ? "Resume" : "Pause";
-  mute.setAttribute("aria-pressed", String(muted));
-  sectionLabel.textContent = `Viewing ${current.title}`;
-  for (const button of buttons) {
-    if (button.dataset.guide === current.id) button.setAttribute("aria-current", "location");
-    else button.removeAttribute("aria-current");
-  }
-}
-
-function stopVoice(message = "") {
-  request++;
-  clearTimeout(scheduled);
+function stopVoice() {
+  playback++;
+  clearTimeout(timer);
   audio.pause();
   if (audio.readyState > 0) audio.currentTime = 0;
-  const speech = utterance;
-  utterance = undefined;
-  if (speech) window.speechSynthesis.cancel();
-  playing = undefined;
-  paused = false;
-  const restoreListen = [pause, stop].includes(document.activeElement);
-  status.textContent = message;
-  audioLink.hidden = true;
-  render();
-  if (restoreListen && !panel.hidden) listen.focus();
-}
-
-function setOpen(open, restoreFocus = true) {
-  panel.hidden = !open;
-  invitation.hidden = true;
-  if (open) closeButton.focus();
-  else {
-    follow.checked = false;
-    stopVoice();
-    if (restoreFocus) avatar.focus();
+  if (utterance) {
+    utterance = undefined;
+    window.speechSynthesis.cancel();
   }
-  render();
+  speaking = undefined;
+  avatar.classList.remove("guide-speaking");
 }
 
-function browserVoice(item, token) {
+function markSpeaking(section) {
+  avatar.classList.add("guide-speaking");
+  status.textContent = `Speaking · ${section.title}`;
+}
+
+function browserVoice(section, token) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-    stopVoice("Audio could not play here.");
-    audioLink.hidden = false;
+    stopVoice();
+    status.textContent = "Section audio is unavailable.";
     return;
   }
-  const speech = new SpeechSynthesisUtterance(item.text);
+  const speech = new SpeechSynthesisUtterance(section.text);
   speech.lang = "en-IN";
   utterance = speech;
-  speech.onstart = () => {
-    if (token === request) status.textContent = "Speaking with your browser’s voice.";
-  };
-  speech.onend = () => { if (token === request) stopVoice("Finished."); };
+  speech.onstart = () => { if (token === playback) markSpeaking(section); };
+  speech.onend = () => { if (token === playback) stopVoice(); };
   speech.onerror = () => {
-    if (token !== request) return;
-    stopVoice("Audio could not play here.");
-    audioLink.hidden = false;
+    if (token === playback) {
+      stopVoice();
+      status.textContent = "Section audio is unavailable.";
+    }
   };
   window.speechSynthesis.speak(speech);
 }
 
-async function speak(section) {
-  if (muted) return;
+function speak(section) {
+  if (muted || !section || speaking === section) return;
   stopVoice();
-  const token = request;
-  const moveFocus = document.activeElement === listen;
-  playing = section;
-  status.textContent = `Loading ${section.title} audio…`;
-  render();
-  if (moveFocus) pause.focus();
-  const item = (await content).get(section.id);
-  if (token !== request) return;
-  if (!item) {
-    stopVoice("This section’s audio could not load.");
-    return;
-  }
-  audioLink.href = `${item.audio}?v=companion`;
-  audio.src = audioLink.href;
-  try {
-    await audio.play();
-    if (token === request && !paused) status.textContent = `Speaking · ${section.title}`;
-  } catch {
-    if (token !== request || paused) return;
-    browserVoice(item, token);
-  }
+  const token = playback;
+  pending = undefined;
+  speaking = section;
+  audio.src = `${section.audio}?v=companion`;
+  audio.play().then(() => {
+    if (token === playback) markSpeaking(section);
+  }).catch(error => {
+    if (token !== playback) return;
+    if (error.name === "NotAllowedError") {
+      pending = section;
+      stopVoice();
+      status.textContent = "Interact with the page to allow narration.";
+    } else {
+      browserVoice(section, token);
+    }
+  });
 }
 
-function animateAvatar(direction) {
-  if (reducedMotion.matches) return;
-  animation?.cancel();
-  const distance = Math.min(innerWidth * .32, 235);
-  const down = direction > 0;
-  const pose = down ? "roll" : "run";
-  avatar.dataset.pose = pose;
-  const frames = down
-    ? [
-        {transform: "none", offset: 0},
-        {transform: `translate(-${distance * .35}px, -56px) rotate(-30deg)`, offset: .27},
-        {transform: `translateX(-${distance}px) rotate(-360deg)`, offset: .64},
-        {transform: "rotate(-360deg)", offset: 1}
-      ]
-    : [
-        {transform: "none", offset: 0},
-        {transform: `translateX(-${distance}px)`, offset: .48},
-        {transform: `translateX(-${distance}px)`, offset: .55},
-        {transform: "none", offset: 1}
-      ];
-  const motion = avatar.animate(frames, {duration: down ? 900 : 1050, easing: "ease-in-out"});
-  animation = motion;
-  motion.onfinish = () => { if (animation === motion) delete avatar.dataset.pose; };
+function stumble() {
+  const now = performance.now();
+  if (motion.matches || now - lastShake < 650) return;
+  lastShake = now;
+  shake?.cancel();
+  avatar.classList.add("guide-stumbling");
+  shake = body.animate([
+    {transform: "none"},
+    {transform: "translate(-8px, -4px) rotate(-23deg)", offset: .18},
+    {transform: "translate(8px, -11px) rotate(25deg)", offset: .34},
+    {transform: "translate(-6px, 0) rotate(-18deg)", offset: .53},
+    {transform: "translate(3px, -3px) rotate(9deg)", offset: .75},
+    {transform: "none"}
+  ], {duration: 570, easing: "ease-out"});
+  shake.onfinish = () => avatar.classList.remove("guide-stumbling");
 }
 
-function trackSection() {
-  frame = undefined;
-  const threshold = innerHeight * .42;
-  const visible = sections.filter(section => section.element.getClientRects().length)
+function activeSection() {
+  const threshold = innerHeight * .4;
+  const visible = sections.filter(section => section.element?.getClientRects().length)
     .map(section => ({section, top: section.element.getBoundingClientRect().top}));
-  const candidate = visible.filter(item => item.top <= threshold)
+  return visible.filter(item => item.top <= threshold)
     .sort((left, right) => right.top - left.top)[0]?.section ?? visible[0]?.section;
-  if (!candidate || current === candidate) return;
-  const direction = candidate.element.getBoundingClientRect().top - current.element.getBoundingClientRect().top;
-  current = candidate;
-  animateAvatar(direction);
-  render();
-  clearTimeout(scheduled);
-  if (!panel.hidden && follow.checked && !muted && !targetSection) {
-    scheduled = setTimeout(() => void speak(current), 450);
-  }
+}
+
+function updateScroll() {
+  frame = undefined;
+  const y = scrollY;
+  const firstScroll = !hasScrolled && y !== lastY;
+  if (y > lastY + 1) stumble();
+  if (y !== lastY) hasScrolled = true;
+  lastY = y;
+  const section = activeSection();
+  if (section === current && !firstScroll) return;
+  current = section;
+  pending = undefined;
+  clearTimeout(timer);
+  if (hasScrolled && !muted && section) timer = setTimeout(() => speak(section), 320);
 }
 
 function requestTracking() {
-  frame ??= requestAnimationFrame(trackSection);
+  frame ??= requestAnimationFrame(updateScroll);
 }
 
-for (const button of buttons) {
-  button.addEventListener("click", () => {
-    const section = sections.find(item => item.id === button.dataset.guide);
-    const skim = document.querySelector("#skim-toggle");
-    if (skim.getAttribute("aria-pressed") === "true") skim.click();
-    clearTimeout(stopTracking);
-    targetSection = section;
-    stopTracking = setTimeout(() => { targetSection = undefined; }, 1400);
-    section.element.scrollIntoView({behavior: reducedMotion.matches ? "instant" : "smooth", block: "start"});
-    if (!muted) void speak(section);
-    else status.textContent = `Voice muted · ${section.title}`;
-  });
-}
-avatar.addEventListener("click", () => setOpen(panel.hidden));
-closeButton.addEventListener("click", () => setOpen(false));
-panel.addEventListener("keydown", event => {
-  if (event.key === "Escape") setOpen(false);
-});
-listen.addEventListener("click", () => void speak(current));
-stop.addEventListener("click", () => stopVoice("Stopped."));
-pause.addEventListener("click", async () => {
-  if (!playing) return;
-  if (paused) {
-    paused = false;
-    if (utterance) window.speechSynthesis.resume();
-    else {
-      try {
-        await audio.play();
-      } catch {
-        stopVoice("Audio could not resume.");
-        return;
-      }
-    }
-    status.textContent = `Speaking · ${playing?.title ?? current.title}`;
-  } else {
-    paused = true;
-    if (utterance) window.speechSynthesis.pause();
-    else audio.pause();
-    status.textContent = "Paused.";
-  }
-  render();
-});
-mute.addEventListener("click", () => {
-  muted = !muted;
-  if (muted) stopVoice("Voice muted.");
-  else { status.textContent = "Voice unmuted."; render(); }
-});
-follow.addEventListener("change", () => {
-  clearTimeout(scheduled);
-  if (follow.checked && !muted) void speak(current);
-});
-audio.addEventListener("ended", () => stopVoice("Finished."));
-audioLink.addEventListener("click", () => stopVoice());
 window.addEventListener("scroll", requestTracking, {passive: true});
 window.addEventListener("resize", requestTracking);
 document.addEventListener("portfolio:skim", requestTracking);
-document.querySelectorAll("[data-fit]").forEach(button => button.addEventListener("click", requestTracking));
-reducedMotion.addEventListener("change", () => {
-  if (!reducedMotion.matches) return;
-  animation?.cancel();
-  delete avatar.dataset.pose;
+document.addEventListener("click", event => {
+  if (!avatar.contains(event.target) && pending) speak(pending);
 });
-render();
-requestTracking();
+document.addEventListener("keydown", event => {
+  if (!avatar.contains(event.target) && !event.repeat && !["Escape", "Tab"].includes(event.key) && pending) speak(pending);
+});
+
+avatar.addEventListener("click", () => {
+  muted = !muted;
+  avatar.setAttribute("aria-pressed", String(muted));
+  avatar.setAttribute("aria-label", muted ? "Unmute portfolio narration" : "Mute portfolio narration");
+  label.textContent = muted ? "Catch me to unmute me" : "Catch me to mute me";
+  if (muted) {
+    pending = undefined;
+    stopVoice();
+    status.textContent = "Narration muted.";
+  } else {
+    status.textContent = "Narration unmuted.";
+    speak(current);
+  }
+});
+
+audio.addEventListener("ended", stopVoice);
+motion.addEventListener("change", () => {
+  if (!motion.matches) return;
+  shake?.cancel();
+  avatar.classList.remove("guide-stumbling");
+});
+fetch("assets/narration.json?v=roaming")
+  .then(response => response.json())
+  .then(items => {
+    sections = items.map(item => ({...item, element: document.getElementById(item.id)}));
+    requestTracking();
+  })
+  .catch(() => { status.textContent = "Section narration could not load."; });

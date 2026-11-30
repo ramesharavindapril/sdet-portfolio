@@ -18,11 +18,7 @@ const commands = [
   ...[["Home", "hero"], ["StreamGuard", "work"], ["Testing 2.0", "testing"], ["Agentic workflow", "agentic"],
     ["Experience", "experience"], ["Skills", "skills"], ["AI twin", "twin"], ["Contact", "contact"]]
     .map(([name, id]) => ({name, action: () => jump(id)})),
-  {name: "Open portfolio companion", action: () => {
-    const avatar = document.querySelector("#guide-avatar");
-    if (avatar.getAttribute("aria-expanded") === "false") avatar.click();
-    else avatar.focus();
-  }},
+  {name: "Toggle portfolio narration", action: () => document.querySelector("#guide-avatar").click()},
   {name: "Toggle skim mode", action: () => skim.click()},
   {name: "Open résumé PDF", action: () => window.open("assets/Ramesh_Aravind_Senior_SDET.pdf", "_blank", "noopener")},
   {name: "Email me", action: () => { location.href = document.querySelector('a[href^="mailto:"]').href; }}

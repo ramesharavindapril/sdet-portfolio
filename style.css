@@ -312,109 +312,85 @@ dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050
 }
 
 .portfolio-guide {
+  --pet-width: clamp(5rem, 12vw, 6.5rem);
+  --pet-margin: .65rem;
   position: fixed;
-  inset-inline-end: max(.8rem, env(safe-area-inset-right));
-  inset-block-end: max(.8rem, env(safe-area-inset-bottom));
+  inset-inline: 0;
+  inset-block-end: max(.5rem, env(safe-area-inset-bottom));
   z-index: 4;
-  display: grid;
-  justify-items: end;
-  gap: .65rem;
   pointer-events: none;
 }
-.guide-invitation, .guide-panel {
-  width: min(22rem, calc(100vw - 1.6rem));
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--base);
-  box-shadow: 0 8px 26px #0003;
-}
-.guide-invitation {
-  width: min(15.5rem, calc(100vw - 6.5rem));
-  position: absolute;
-  inset-inline-end: 5.75rem;
-  inset-block-end: .15rem;
-  padding: .55rem .7rem;
-  font-size: .875rem;
-  line-height: 1.4;
-}
-.guide-panel {
-  pointer-events: auto;
-  padding: .9rem;
-  max-height: min(66dvh, calc(100dvh - 6rem));
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.guide-panel header { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
-.guide-panel h2 { font-size: 1.25rem; letter-spacing: -.04em; text-wrap: pretty; }
-.guide-panel p { margin: .4rem 0; font-size: .875rem; }
-.guide-panel p:empty { margin: 0; }
-.guide-options, .guide-controls { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0; }
-.guide-panel button {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  font-size: .875rem;
-  padding: .4rem .55rem;
-  border-radius: .55rem;
-  cursor: pointer;
-}
-.guide-panel button:hover, .guide-panel button[aria-current], .guide-panel button[aria-pressed="true"] {
-  color: var(--lime);
-  border-color: var(--lime);
-}
-.guide-follow { display: flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 500; }
-.guide-follow input { accent-color: var(--lime); }
+.guide-lane { width: calc(100% - 2 * var(--pet-margin)); margin-inline: var(--pet-margin); }
 .guide-avatar {
   pointer-events: auto;
-  position: relative;
-  width: clamp(4.5rem, 12vw, 6rem);
-  height: clamp(4.5rem, 12vw, 6rem);
+  display: grid;
+  width: var(--pet-width);
   padding: 0;
   border: 0;
-  border-radius: .85rem;
+  border-radius: .55rem;
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
-  transform-origin: 50% 55%;
+  color: var(--text);
+  margin-inline-start: auto;
 }
-.guide-pet {
+.guide-body, .guide-pet {
   display: block;
   width: 100%;
-  height: 100%;
-  background: url("assets/ramesh-pet-sprites.png") 100% 0 / 300% 300% no-repeat;
+  aspect-ratio: 1;
+}
+.guide-body { transform-origin: center 90%; }
+.guide-pet {
+  background: url("assets/ramesh-pet-sprites.png") 0 0 / 300% 300% no-repeat;
   filter: drop-shadow(0 .28rem .35rem #18284155);
 }
-.guide-avatar:hover .guide-pet,
-.guide-avatar:focus-visible .guide-pet,
-.guide-speaking .guide-pet { background-position: 100% 100%; }
-.guide-speaking .guide-pet {
-  filter: drop-shadow(0 .1rem .5rem #428bff90);
+.guide-speaking .guide-pet { filter: drop-shadow(0 .1rem .55rem #428bffaa); }
+.guide-label {
+  padding: .2rem .27rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--base);
+  font: 600 .75rem/1.2 system-ui, sans-serif;
+  text-align: center;
 }
-#contact { padding-bottom: max(8rem, 10vw); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#contact { padding-bottom: max(9rem, 12vw); }
 @media (prefers-reduced-motion: no-preference) {
-  .guide-avatar:not(:hover, :focus-visible) .guide-pet { animation: pet-idle 9s step-end infinite; }
-  .guide-speaking .guide-avatar .guide-pet { animation: pet-speaking .45s ease-in-out infinite alternate; }
-  .guide-avatar[data-pose="run"] .guide-pet { animation: pet-run .24s step-end infinite, pet-turn 1.05s step-end both; }
-  .guide-avatar[data-pose="roll"] .guide-pet { animation: pet-roll .9s step-end both; }
-  @keyframes pet-idle {
-    0%, 100% { background-position: 100% 0; }
-    58%, 72% { background-position: 0 0; }
-    60%, 70% { background-position: 50% 0; }
+  .guide-lane {
+    animation: pet-roam 15s linear infinite, pet-direction 15s step-end infinite;
+    transform-origin: center;
   }
-  @keyframes pet-run {
-    0% { background-position: 0 50%; }
-    33% { background-position: 50% 50%; }
-    66% { background-position: 100% 50%; }
+  .guide-pet { scale: var(--pet-facing, 1) 1; }
+  .guide-pet { animation: pet-gait 7.5s step-end infinite; }
+  .guide-stumbling .guide-pet {
+    animation: none;
+    background-position: 0 100%;
   }
-  @keyframes pet-turn {
-    0% { transform: none; }
-    52%, 100% { transform: scaleX(-1); }
+  .guide-lane:focus-within:has(:focus-visible) { animation-play-state: paused; }
+  @keyframes pet-roam {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(calc(var(--pet-width) - 100%)); }
   }
-  @keyframes pet-roll {
-    0% { background-position: 0 100%; }
-    25% { background-position: 50% 100%; }
-    66% { background-position: 100% 0; }
+  @keyframes pet-direction {
+    0%, 100% { --pet-facing: 1; }
+    50% { --pet-facing: -1; }
   }
-  @keyframes pet-speaking { to { transform: translateY(-3px); } }
+  @keyframes pet-gait {
+    0%, 8%, 16%, 24%, 50%, 58%, 66%, 74%, 82%, 90%, 98% { background-position: 0 50%; transform: none; }
+    2%, 10%, 18%, 26%, 52%, 60%, 68%, 76%, 84%, 92% { background-position: 50% 50%; transform: none; }
+    4%, 12%, 20%, 28%, 54%, 62%, 70%, 78%, 86%, 94% { background-position: 100% 50%; transform: none; }
+    6%, 14%, 22%, 56%, 64%, 72%, 80%, 88%, 96% { background-position: 50% 50%; transform: none; }
+    31% { background-position: 0 100%; transform: translateY(-8px); }
+    36% { background-position: 0 100%; transform: translateY(-23px); }
+    42% { background-position: 50% 100%; transform: translateY(-12px) rotate(-55deg); }
+    47% { background-position: 50% 50%; transform: none; }
+  }
 }

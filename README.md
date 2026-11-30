@@ -12,7 +12,7 @@ GitHub Pages serves the repository root from the `main` branch. The site require
 
 ## Portfolio companion
 
-The floating guide tracks the visible section. Open it and select a section to navigate there and hear the corresponding recording. Visitors can also opt in to narration while scrolling. Use Pause, Resume, Stop or Mute in the guide.
+The pet runs along the bottom of the viewport and narrates the visible section as visitors scroll. Browsers that block playback wait for a click or keyboard interaction. Click the pet to toggle mute. When reduced motion is enabled, the pet stays in one place.
 
 ## Updating Sarvam narration
 

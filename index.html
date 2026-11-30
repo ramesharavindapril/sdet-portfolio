@@ -21,11 +21,11 @@
 {"@context":"https://schema.org","@type":"Person","name":"Ramesh Aravind","jobTitle":"Senior SDET","url":"https://ramesharavindapril.github.io/sdet-portfolio/","image":"https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg","sameAs":["https://www.linkedin.com/in/ramesh-aravind-b13436296/","https://github.com/ramesharavindapril"]}
 </script>
 <title>Ramesh Aravind | Senior SDET</title>
-<link rel="stylesheet" href="style.css?v=pet">
+<link rel="stylesheet" href="style.css?v=roaming">
 <script src="demo.js" defer></script>
-<script src="companion.js?v=pet" type="module"></script>
+<script src="companion.js?v=roaming" type="module"></script>
 <script src="twin.js" type="module"></script>
-<script src="utilities.js?v=companion" type="module"></script>
+<script src="utilities.js?v=roaming" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -241,35 +241,13 @@
 <p id="command-empty" role="status" hidden>No matching commands.</p>
 </dialog>
 <aside id="portfolio-guide" class="portfolio-guide" aria-label="Portfolio companion">
-  <div id="guide-invitation" class="guide-invitation">Hi! I'm Ramesh, your SDET. Click me to explore my portfolio!</div>
-  <section id="guide-panel" class="guide-panel" aria-labelledby="guide-title" hidden>
-    <header>
-      <h2 id="guide-title">Explore with Ramesh</h2>
-      <button id="guide-close" type="button" aria-label="Close portfolio companion">Close</button>
-    </header>
-    <p id="guide-section">Viewing About Me</p>
-    <div class="guide-options" aria-label="Portfolio sections">
-      <button type="button" data-guide="hero">About Me</button>
-      <button type="button" data-guide="skills">Skills</button>
-      <button type="button" data-guide="work">Projects</button>
-      <button type="button" data-guide="testing">Testing 2.0</button>
-      <button type="button" data-guide="agentic">AI workflow</button>
-      <button type="button" data-guide="experience">Experience</button>
-      <button type="button" data-guide="contact">Contact</button>
-    </div>
-    <div class="guide-controls" aria-label="Voice controls">
-      <button type="button" id="guide-listen">Listen to this section</button>
-      <button type="button" id="guide-pause" hidden>Pause</button>
-      <button type="button" id="guide-stop" hidden>Stop</button>
-      <button type="button" id="guide-mute" aria-pressed="false">Mute</button>
-    </div>
-    <label class="guide-follow"><input id="guide-follow" type="checkbox"> Speak as I scroll</label>
-    <p id="guide-status" role="status"></p>
-    <a id="guide-audio" target="_blank" rel="noopener" hidden>Open section audio separately</a>
-  </section>
-  <button id="guide-avatar" class="guide-avatar" type="button" aria-label="Open portfolio companion" aria-controls="guide-panel" aria-expanded="false">
-    <span class="guide-pet" aria-hidden="true"></span>
-  </button>
+  <div class="guide-lane">
+    <button id="guide-avatar" class="guide-avatar" type="button" aria-label="Mute portfolio narration" aria-pressed="false">
+      <span class="guide-body" aria-hidden="true"><span class="guide-pet"></span></span>
+      <span class="guide-label" aria-hidden="true">Catch me to mute me</span>
+    </button>
+  </div>
+  <span id="guide-status" class="visually-hidden" role="status"></span>
 </aside>
 </body>
 </html>
