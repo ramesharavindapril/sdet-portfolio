@@ -198,9 +198,11 @@ test("StreamGuard and the skills list reflect the deployment stack", async ({pag
 });
 
 test("résumé download and command palette use the v3 PDF", async ({page, request}) => {
-  const v3Path = "assets/Ramesh_Aravind_Senior_SDET_v3.pdf";
+  const v3Path = "assets/Ramesh_Aravind_Senior_SDET_v3.pdf?v=portfolio-link";
   const pdf = await request.head(`./${v3Path}`);
   expect(pdf.ok()).toBe(true);
+  const bytes = await (await request.get(`./${v3Path}`)).body();
+  expect(bytes.includes(Buffer.from("https://ramesharavindapril.github.io/sdet-portfolio/"))).toBe(true);
   await page.goto("./");
   await expect(page.getByRole("link", {name: "Download résumé (PDF)"})).toHaveAttribute("href", v3Path);
   await page.evaluate(() => {
@@ -214,7 +216,7 @@ test("résumé download and command palette use the v3 PDF", async ({page, reque
   await expect(page.locator("html")).toHaveAttribute("data-opened-resume", v3Path);
 });
 
-test("the portrait stays static until selected and then plays the introduction", async ({page}) => {
+test("the portrait returns on pause and end, and the video resumes after pause", async ({page}) => {
   const isIntro = (url: string) => new URL(url).pathname.endsWith("/assets/video/ramesh-introduction.mp4");
   const videoRequests: string[] = [];
   page.on("request", request => { if (isIntro(request.url())) videoRequests.push(request.url()); });
@@ -233,4 +235,23 @@ test("the portrait stays static until selected and then plays the introduction",
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) =>
     !element.paused && !element.muted && element.currentTime > 0
   )).toBe(true);
+
+  const pausedAt = await video.evaluate((element: HTMLVideoElement) => {
+    element.pause();
+    return element.currentTime;
+  });
+  await expect(poster).toBeVisible();
+  await expect(video).toBeHidden();
+  await poster.press("Enter");
+  await expect(video).toBeVisible();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement, previousTime) =>
+    !element.paused && element.currentTime > previousTime, pausedAt
+  )).toBe(true);
+
+  await video.evaluate((element: HTMLVideoElement) => {
+    element.playbackRate = 16;
+  });
+  await expect(poster).toBeVisible({timeout: 15_000});
+  await expect(video).toBeHidden();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBe(0);
 });

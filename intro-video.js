@@ -5,7 +5,7 @@ const status = document.querySelector("#intro-video-status");
 poster.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || video.error) return;
   event.preventDefault();
-  video.src = poster.href;
+  if (!video.hasAttribute("src")) video.src = poster.href;
   poster.hidden = true;
   video.hidden = false;
   video.focus({preventScroll: true});
@@ -15,10 +15,20 @@ poster.addEventListener("click", event => {
 });
 
 video.addEventListener("playing", () => { status.textContent = ""; });
-video.addEventListener("error", () => {
+function restorePoster() {
+  const restoreFocus = document.activeElement === video && !document.body.classList.contains("skim");
   video.hidden = true;
   poster.hidden = false;
+  if (restoreFocus) poster.focus({preventScroll: true});
+}
+
+video.addEventListener("pause", restorePoster);
+video.addEventListener("ended", () => {
+  video.currentTime = 0;
+  restorePoster();
+});
+video.addEventListener("error", () => {
+  restorePoster();
   status.textContent = "The embedded video could not load. Select the portrait to open the video directly.";
-  poster.focus({preventScroll: true});
 });
 document.addEventListener("portfolio:skim", () => video.pause());
