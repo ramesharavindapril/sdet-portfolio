@@ -319,3 +319,8 @@ dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050
   section[id], footer[id], #testing { scroll-margin-top: 12rem; }
   .pipeline-demo .pipeline { grid-template-columns: repeat(2, 1fr); }
 }
+.narration { min-height: 4.6rem; }
+#testing, #twin { scroll-margin-top: 8rem; }
+@media (max-width: 640px) {
+  section[id], footer[id], #testing, #twin { scroll-margin-top: 11rem; }
+}

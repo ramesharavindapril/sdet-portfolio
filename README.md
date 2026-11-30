@@ -4,8 +4,32 @@ A recruiter-facing portfolio covering StreamGuard, AI-assisted quality engineeri
 
 ## Preview locally
 
-Open `index.html` in a browser or run `python3 -m http.server 8000` in this directory and visit `http://localhost:8000`.
+Run `python3 -m http.server 8000` in this directory and visit `http://localhost:8000`.
 
 ## Hosting
 
 GitHub Pages serves the repository root from the `main` branch. The site requires no build step, dependencies, credentials, or backend.
+
+## Adding audio and video
+
+Place each finished narration in `assets/audio/` as an MP3. Match these filenames to the scripts in `assets/narration.json`:
+
+- `hero.mp3`
+- `work.mp3`
+- `testing.mp3`
+- `agentic.mp3`
+- `experience.mp3`
+- `skills.mp3`
+- `contact.mp3`
+
+Place the avatar assets in `assets/video/`:
+
+- `intro.mp4` for the intro video (H.264 video with AAC audio is broadly compatible).
+- `intro-poster.jpg` for the 16:9 JPEG preview.
+- `intro.vtt` for English WebVTT captions.
+
+In `assets/media.json`, add each delivered narration ID to the `audio` array and set `intro`, `poster`, and `captions` to `true` as their files arrive. This lets the static site skip network requests for missing files. Commit the media and manifest together. The guided tour plays available clips in page order and lets visitors opt out of following the sections.
+
+## Browser tests
+
+Run `npm ci`, `npx playwright install chromium`, and `npm test`. Playwright starts a local static server. Tests use silent fixture audio and cover both themes at 360 px. For a manual preview with media and résumé data, use the local HTTP server above.

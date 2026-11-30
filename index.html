@@ -63,7 +63,7 @@
 <p id="fit-status" role="status"></p>
 </div>
 <figure class="portrait">
-<img src="assets/ramesh-aravind.jpg" width="1100" height="825" alt="Portrait of Ramesh Aravind">
+<img src="assets/ramesh-aravind.jpg" srcset="assets/ramesh-aravind-520.jpg 520w, assets/ramesh-aravind-800.jpg 800w, assets/ramesh-aravind.jpg 1100w" sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1200px) 43vw, 500px" fetchpriority="high" width="1100" height="825" alt="Portrait of Ramesh Aravind">
 </figure>
 <aside class="metrics" aria-label="Selected engineering outcomes">
 <div><strong>&lt;30 min</strong><p>To detect post-deploy regressions, down from four days</p></div>
@@ -79,7 +79,7 @@
 <ul><li>Built a four-layer CI/CD pipeline with 22 checks.</li><li>Built StreamGuard to automate video quality review.</li><li>Moved patient UI coverage to parallel Playwright and Cypress runs.</li></ul>
 </section>
 <div id="projects">
-<section class="work" data-tags="ai ci" id="work" aria-labelledby="work-title">
+<section class="work" data-tags="ci" id="work" aria-labelledby="work-title">
 <div class="shell">
 <p class="eyebrow">Featured case study · Hinge Health</p>
 <h2 id="work-title">StreamGuard</h2>
@@ -165,8 +165,7 @@
 </div>
 </section>
 
-</div>
-<section class="shell history section" id="experience">
+<section class="shell history section" data-tags="browser" id="experience">
 <p class="eyebrow">Career</p>
 <h2>Experience</h2>
 <div class="narration" data-narration="experience"></div>
@@ -199,6 +198,7 @@
 <p class="education"><strong>Bachelor of Engineering</strong> · MCE, Tiruchirapalli · 2013–2017</p>
 </section>
 
+</div>
 <section class="skills section" id="skills">
 <div class="shell">
 <p class="eyebrow">Technical toolkit</p>
@@ -260,7 +260,7 @@
 <button id="tour-pause" type="button">Pause</button>
 <button id="tour-skip" type="button">Skip</button>
 <button id="tour-stop" type="button">Stop</button>
-<label><input id="tour-follow" type="checkbox"> Follow sections</label>
+<label><input id="tour-follow" type="checkbox" checked> Follow sections</label>
 </div>
 </body>
 </html>

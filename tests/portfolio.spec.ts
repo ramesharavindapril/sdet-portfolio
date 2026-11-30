@@ -1,0 +1,144 @@
+import {expect, test, type Page} from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function enableNarration(page: Page) {
+  await page.route("**/assets/media.json", route => route.fulfill({json: {audio: ["hero", "work"]}}));
+  const sampleRate = 8000;
+  const samples = Buffer.alloc(sampleRate * 20 * 2);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(samples.length + 36, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples.length, 40);
+  await page.route("**/assets/audio/*.mp3", route => route.fulfill({
+    contentType: "audio/wav", body: Buffer.concat([header, samples])
+  }));
+}
+
+test("missing narration is disabled and transcripts are readable", async ({page}) => {
+  await page.route("**/assets/media.json", route => route.fulfill({json: {audio: []}}));
+  const errors: string[] = [];
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  await expect(page.getByRole("button", {name: /Audio coming soon/})).toHaveCount(7);
+  await expect(page.getByRole("button", {name: "Guided tour"})).toBeDisabled();
+  await page.getByText("Transcript", {exact: true}).first().click();
+  await expect(page.getByText("I’m Ramesh Aravind,", {exact: false})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("only the selected narration plays", async ({page}) => {
+  await enableNarration(page);
+  await page.goto("/");
+  const intro = page.locator('[data-narration="hero"] button');
+  const work = page.locator('[data-narration="work"] button');
+  await intro.click();
+  await expect(intro).toHaveText("Pause narration");
+  await work.click();
+  await expect(work).toHaveText("Pause narration");
+  await expect(intro).toHaveText("▶ Listen (~25s)");
+});
+
+test("guided tour can pause, resume, skip and stop", async ({page}) => {
+  await enableNarration(page);
+  await page.goto("/");
+  await page.getByRole("button", {name: "Guided tour"}).click();
+  await expect(page.locator("#tour-status")).toContainText("Introduction");
+  await page.locator("#tour-pause").click();
+  await expect(page.locator("#tour-pause")).toHaveText("Resume");
+  await page.locator("#tour-pause").click();
+  await expect(page.locator("#tour-pause")).toHaveText("Pause");
+  await page.locator("#tour-skip").click();
+  await expect(page.locator("#tour-status")).toContainText("StreamGuard");
+  await page.locator("#tour-stop").click();
+  await expect(page.locator("#tour-controls")).toBeHidden();
+  await expect(page.getByRole("button", {name: "Guided tour"})).toBeFocused();
+});
+
+test("avatar modal traps focus and returns it after Escape", async ({page}) => {
+  await page.route("**/assets/media.json", route => route.fulfill({json: {intro: false, audio: []}}));
+  await page.goto("/");
+  const trigger = page.getByRole("button", {name: "Meet Ramesh"});
+  await trigger.click();
+  const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
+  await expect(dialog.getByText("Intro video coming soon.")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("skim mode persists across reloads", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button", {name: "Skim mode (30s)"}).click();
+  await page.reload();
+  await expect(page.locator("#skim-summary")).toBeVisible();
+  await expect(page.locator("#experience")).toBeHidden();
+  await expect(page.locator(".metrics")).toBeVisible();
+  await page.getByRole("button", {name: "Skim mode (30s)"}).click();
+  await expect(page.locator("#experience")).toBeVisible();
+});
+
+test("role fit reorders and restores existing content", async ({page}) => {
+  await page.goto("/");
+  const skill = page.locator(".skill-grid dt").first();
+  await expect(skill).toHaveText("Test automation");
+  const ai = page.getByRole("button", {name: "AI-assisted QA", exact: true});
+  await ai.click();
+  await expect(skill).toHaveText("AI development and video QA");
+  await expect(page.locator("#projects > section").first()).toHaveAttribute("id", "agentic");
+  await expect(page.locator(".job").first().locator("li").first()).toContainText("acceptance criteria");
+  await ai.click();
+  await expect(skill).toHaveText("Test automation");
+});
+
+test("command palette finds a fuzzy command and opens it from the keyboard", async ({page}) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("searchbox", {name: "Search commands"});
+  await expect(input).toBeFocused();
+  await input.fill("expr");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("button", {name: "Experience", exact: true})).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#experience$/);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("twin answers suggested and typed questions", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button", {name: "Biggest win?"}).click();
+  await expect(page.locator("#twin-answer")).toContainText("under 30 minutes");
+  await page.getByRole("button", {name: "Why Playwright?"}).click();
+  await expect(page.locator("#twin-answer")).toContainText("40% faster");
+  await page.getByRole("textbox", {name: "Your question"}).fill("What about HIPAA?");
+  await page.getByRole("button", {name: "Ask", exact: true}).click();
+  await expect(page.locator("#twin-answer")).toContainText("audit trails");
+});
+
+test("mobile layout and both themes pass axe", async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto("/");
+  const theme = page.getByRole("button", {name: "Light theme"});
+  await expect(page.locator(".narration button")).toHaveCount(7);
+  for (const mode of ["light", "dark"]) {
+    if (await theme.getAttribute("aria-pressed") !== String(mode === "light")) await theme.click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    const report = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(report.violations.map(({id, nodes}) => ({id, nodes: nodes.map(node => node.target)}))).toEqual([]);
+  }
+});
