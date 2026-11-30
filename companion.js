@@ -133,14 +133,26 @@ async function speak(section) {
 function animateAvatar(direction) {
   if (reducedMotion.matches) return;
   animation?.cancel();
-  const distance = Math.min(innerWidth * .15, 100);
-  const frames = direction > 0
-    ? [{transform: "none"}, {transform: "translate(-22px,-34px) rotate(-12deg)", offset: .28},
-       {transform: `translateX(-${distance}px) rotate(-360deg)`, offset: .68}, {transform: "rotate(-360deg)"}]
-    : [{transform: "none"}, {transform: "translate(-16px,-16px) rotate(-7deg)", offset: .25},
-       {transform: "translate(-32px,0) rotate(8deg)", offset: .48},
-       {transform: "translate(-14px,-13px) rotate(-7deg)", offset: .72}, {transform: "none"}];
-  animation = avatar.animate(frames, {duration: 660, easing: "ease-in-out"});
+  const distance = Math.min(innerWidth * .32, 235);
+  const down = direction > 0;
+  const pose = down ? "roll" : "run";
+  avatar.dataset.pose = pose;
+  const frames = down
+    ? [
+        {transform: "none", offset: 0},
+        {transform: `translate(-${distance * .35}px, -56px) rotate(-30deg)`, offset: .27},
+        {transform: `translateX(-${distance}px) rotate(-360deg)`, offset: .64},
+        {transform: "rotate(-360deg)", offset: 1}
+      ]
+    : [
+        {transform: "none", offset: 0},
+        {transform: `translateX(-${distance}px)`, offset: .48},
+        {transform: `translateX(-${distance}px)`, offset: .55},
+        {transform: "none", offset: 1}
+      ];
+  const motion = avatar.animate(frames, {duration: down ? 900 : 1050, easing: "ease-in-out"});
+  animation = motion;
+  motion.onfinish = () => { if (animation === motion) delete avatar.dataset.pose; };
 }
 
 function trackSection() {
@@ -222,6 +234,10 @@ window.addEventListener("scroll", requestTracking, {passive: true});
 window.addEventListener("resize", requestTracking);
 document.addEventListener("portfolio:skim", requestTracking);
 document.querySelectorAll("[data-fit]").forEach(button => button.addEventListener("click", requestTracking));
-reducedMotion.addEventListener("change", () => { if (reducedMotion.matches) animation?.cancel(); });
+reducedMotion.addEventListener("change", () => {
+  if (!reducedMotion.matches) return;
+  animation?.cancel();
+  delete avatar.dataset.pose;
+});
 render();
 requestTracking();
