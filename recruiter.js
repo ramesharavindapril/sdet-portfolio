@@ -16,7 +16,7 @@ export function wireDialog(dialog) {
   });
   dialog.addEventListener("keydown", event => {
     if (event.key !== "Tab") return;
-    const items = [...dialog.querySelectorAll("button:not(:disabled), input, a[href], video[controls]")].filter(item => item.getClientRects().length);
+    const items = [...dialog.querySelectorAll("button:not(:disabled), input, a[href]")].filter(item => item.getClientRects().length);
     const end = event.shiftKey ? items[0] : items.at(-1);
     if (document.activeElement === end) {
       event.preventDefault();

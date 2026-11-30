@@ -7,7 +7,7 @@ const audio = new Audio();
 audio.preload = "none";
 
 let sections = [];
-let muted = false;
+let muted = avatar.getAttribute("aria-pressed") === "true";
 let current;
 let pending;
 let speaking;
@@ -18,7 +18,6 @@ let frame;
 let shake;
 let lastShake = -Infinity;
 let lastY = scrollY;
-let hasScrolled = false;
 
 function stopVoice() {
   playback++;
@@ -107,16 +106,14 @@ function activeSection() {
 function updateScroll() {
   frame = undefined;
   const y = scrollY;
-  const firstScroll = !hasScrolled && y !== lastY;
   if (y > lastY + 1) stumble();
-  if (y !== lastY) hasScrolled = true;
   lastY = y;
   const section = activeSection();
-  if (section === current && !firstScroll) return;
+  if (section === current) return;
   current = section;
   pending = undefined;
   clearTimeout(timer);
-  if (hasScrolled && !muted && section) timer = setTimeout(() => speak(section), 320);
+  if (!muted && section) timer = setTimeout(() => speak(section), 320);
 }
 
 function requestTracking() {

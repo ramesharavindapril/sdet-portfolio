@@ -1,4 +1,4 @@
-import {openDialog, wireDialog} from "./recruiter.js?v=companion";
+import {openDialog, wireDialog} from "./recruiter.js?v=muted";
 
 const palette = document.querySelector("#command-dialog");
 const search = document.querySelector("#command-search");

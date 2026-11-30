@@ -238,11 +238,10 @@ section[id], footer[id] { scroll-margin-top: 7rem; }
 button:disabled { cursor: default; }
 .header-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
 .site-header { flex-wrap: wrap; padding-block: .5rem; }
-button.secondary-button, .role-fit button, .dialog-close {
+.role-fit button, .dialog-close {
   color: var(--text); background: var(--panel); border: 1px solid #657d9c;
   font: inherit; border-radius: .45rem; cursor: pointer;
 }
-button.secondary-button { font-weight: 700; }
 .role-fit { grid-column: 1 / -1; grid-row: 2; }
 .role-fit button, .dialog-close { padding: .4rem .7rem; margin: .2rem .25rem .2rem 0; }
 .role-fit button[aria-pressed="true"], #skim-toggle[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
@@ -255,7 +254,6 @@ dialog {
 }
 dialog::backdrop { background: #050810d9; }
 dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
-dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050810; }
 .skim nav, .skim .contact-link, .skim #hero > :not(.metrics),
 .skim #projects, .skim #experience, .skim #skills, .skim #contact > :not(.contact-actions) { display: none; }
 .skim #hero, .skim #contact { padding-block: 1rem; }

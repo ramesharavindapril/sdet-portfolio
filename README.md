@@ -12,7 +12,7 @@ GitHub Pages serves the repository root from the `main` branch. The site require
 
 ## Portfolio companion
 
-The pet runs along the bottom of the viewport and narrates the visible section as visitors scroll. Browsers that block playback wait for a click or keyboard interaction. Click the pet to toggle mute. When reduced motion is enabled, the pet stays in one place.
+The pet runs along the bottom of the viewport and starts muted. Click the pet to enable narration of the current section and follow along as you scroll. Click it again to mute. When reduced motion is enabled, the pet stays in one place.
 
 ## Updating Sarvam narration
 

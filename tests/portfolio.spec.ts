@@ -1,21 +1,26 @@
 import {expect, test} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("the roaming pet starts silent with no pop-up or old narration controls", async ({page}) => {
+test("the roaming pet stays muted while scrolling with no pop-up or old narration controls", async ({page}) => {
   const mediaRequests: string[] = [];
   page.on("request", request => {
     if (new URL(request.url()).pathname.endsWith(".mp3")) mediaRequests.push(request.url());
   });
   await page.goto("./");
-  await expect(page.getByText("Catch me to mute me")).toBeVisible();
+  await expect(page.getByText("Catch me to unmute me")).toBeVisible();
   await expect(page.getByText(/Audio coming soon|Transcript|Explore with Ramesh/)).toHaveCount(0);
   await expect(page.locator("#guide-panel")).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Unmute portfolio narration", exact: true})).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#work").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
+  await expect(page.locator("#work")).toBeInViewport();
+  await expect(page.locator("#guide-status")).toBeEmpty();
   expect(mediaRequests).toEqual([]);
 });
 
-test("scrolling plays the section clip by default and catching the pet mutes it", async ({page}) => {
+test("unmuting enables scroll narration and catching the pet again mutes it", async ({page}) => {
   await page.goto("./");
-  await page.locator("h1").click();
+  await page.getByRole("button", {name: "Unmute portfolio narration", exact: true}).click();
+  await expect(page.locator("#guide-status")).toHaveText("Speaking · Introduction");
   const response = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/assets/audio/skills.mp3"));
   await page.locator("#skills").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
   expect((await response).ok()).toBe(true);
@@ -31,7 +36,7 @@ test("scrolling plays the section clip by default and catching the pet mutes it"
 test("blocked scroll audio retries after the visitor clicks elsewhere", async ({page}) => {
   await page.addInitScript(() => {
     let allowed = false;
-    document.addEventListener("click", () => { allowed = true; }, {capture: true});
+    document.addEventListener("click", event => { if (!(event.target as Element).closest("#guide-avatar")) allowed = true; }, {capture: true});
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       if (!allowed) return Promise.reject(new DOMException("Gesture required", "NotAllowedError"));
@@ -40,6 +45,7 @@ test("blocked scroll audio retries after the visitor clicks elsewhere", async ({
   });
   await page.goto("./");
   await page.locator("#work").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
+  await page.getByRole("button", {name: "Unmute portfolio narration", exact: true}).click();
   await expect(page.locator("#guide-status")).toHaveText("Interact with the page to allow narration.");
   await page.locator("#work-title").click();
   await expect(page.locator("#guide-status")).toHaveText("Speaking · StreamGuard");
@@ -99,7 +105,7 @@ test("mobile layout and both themes pass axe", async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
   await page.goto("./");
   const theme = page.getByRole("button", {name: "Light theme"});
-  await expect(page.getByRole("button", {name: "Mute portfolio narration", exact: true})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Unmute portfolio narration", exact: true})).toBeVisible();
   for (const mode of ["light", "dark"]) {
     if (await theme.getAttribute("aria-pressed") !== String(mode === "light")) await theme.click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -124,7 +130,9 @@ test("live assets and both QA demos work on mobile without browser errors", asyn
     await expect(page.locator("#release-verdict")).toHaveText(`Verdict: ${verdict}`);
     await expect(page.locator("#release-evidence li")).toHaveCount(3);
   }
-  const pdfLink = await page.getByRole("link", {name: "Download résumé (PDF)"}).first().getAttribute("href");
+  const download = page.getByRole("link", {name: "Download résumé (PDF)"});
+  await expect(download).toHaveCount(1);
+  const pdfLink = await download.getAttribute("href");
   const pdf = await request.get(new URL(pdfLink!, page.url()).href);
   expect(pdf.ok()).toBe(true);
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
