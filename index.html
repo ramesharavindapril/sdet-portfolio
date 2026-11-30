@@ -21,11 +21,12 @@
 {"@context":"https://schema.org","@type":"Person","name":"Ramesh Aravind","jobTitle":"Senior SDET","url":"https://ramesharavindapril.github.io/sdet-portfolio/","image":"https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg?v=portrait-2","knowsAbout":["Docker","Kubernetes","Temporal","AWS EKS"],"sameAs":["https://www.linkedin.com/in/ramesh-aravind-b13436296/","https://github.com/ramesharavindapril"]}
 </script>
 <title>Ramesh Aravind | Senior SDET</title>
-<link rel="stylesheet" href="style.css?v=contact">
+<link rel="stylesheet" href="style.css?v=intro-video">
 <script src="demo.js" defer></script>
-<script src="companion.js?v=muted" type="module"></script>
+<script src="companion.js?v=intro-video" type="module"></script>
 <script src="twin.js" type="module"></script>
 <script src="utilities.js?v=resume-v3" type="module"></script>
+<script src="intro-video.js" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -58,7 +59,12 @@
 <p id="fit-status" role="status"></p>
 </div>
 <figure class="portrait">
+<a class="portrait-play" href="assets/video/ramesh-introduction.mp4" aria-label="Play Ramesh’s introduction">
 <img src="assets/ramesh-aravind.jpg?v=portrait-2" srcset="assets/ramesh-aravind-520.jpg?v=portrait-2 520w, assets/ramesh-aravind-800.jpg?v=portrait-2 800w, assets/ramesh-aravind.jpg?v=portrait-2 1100w" sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1200px) 43vw, 500px" fetchpriority="high" width="1100" height="825" alt="Portrait of Ramesh Aravind">
+<span class="portrait-play-icon" aria-hidden="true"></span>
+</a>
+<video id="intro-video" controls playsinline preload="none" width="1100" height="826" aria-label="Ramesh Aravind’s portfolio introduction" hidden></video>
+<p id="intro-video-status" class="visually-hidden" role="status"></p>
 </figure>
 <aside class="metrics" aria-label="Selected engineering outcomes">
 <div><strong>&lt;30 min</strong><p>To detect post-deploy regressions, down from four days</p></div>

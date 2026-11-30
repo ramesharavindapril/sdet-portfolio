@@ -213,3 +213,24 @@ test("résumé download and command palette use the v3 PDF", async ({page, reque
   await page.getByRole("button", {name: "Open résumé PDF", exact: true}).click();
   await expect(page.locator("html")).toHaveAttribute("data-opened-resume", v3Path);
 });
+
+test("the portrait stays static until selected and then plays the introduction", async ({page}) => {
+  const isIntro = (url: string) => new URL(url).pathname.endsWith("/assets/video/ramesh-introduction.mp4");
+  const videoRequests: string[] = [];
+  page.on("request", request => { if (isIntro(request.url())) videoRequests.push(request.url()); });
+  await page.goto("./");
+  const poster = page.getByRole("link", {name: "Play Ramesh’s introduction"});
+  const video = page.locator("#intro-video");
+  await expect(poster).toBeVisible();
+  await expect(video).toBeHidden();
+  expect(videoRequests).toEqual([]);
+
+  const response = page.waitForResponse(response => isIntro(response.url()));
+  await poster.press("Enter");
+  expect((await response).ok()).toBe(true);
+  await expect(poster).toBeHidden();
+  await expect(video).toBeVisible();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) =>
+    !element.paused && !element.muted && element.currentTime > 0
+  )).toBe(true);
+});

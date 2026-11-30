@@ -4,6 +4,7 @@ const label = avatar.querySelector(".guide-label");
 const status = document.querySelector("#guide-status");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const audio = new Audio();
+const introVideo = document.querySelector("#intro-video");
 audio.preload = "none";
 
 let sections = [];
@@ -58,7 +59,7 @@ function browserVoice(section, token) {
 }
 
 function speak(section) {
-  if (muted || !section || speaking === section) return;
+  if (muted || !section || speaking === section || !introVideo.paused) return;
   stopVoice();
   const token = playback;
   pending = undefined;
@@ -145,6 +146,11 @@ avatar.addEventListener("click", () => {
   }
 });
 
+introVideo.addEventListener("play", () => {
+  pending = undefined;
+  stopVoice();
+  status.textContent = "";
+});
 audio.addEventListener("ended", stopVoice);
 motion.addEventListener("change", () => {
   if (!motion.matches) return;
