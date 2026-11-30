@@ -20,7 +20,7 @@ const commands = [
     .map(([name, id]) => ({name, action: () => jump(id)})),
   {name: "Toggle portfolio narration", action: () => document.querySelector("#guide-avatar").click()},
   {name: "Toggle skim mode", action: () => skim.click()},
-  {name: "Open résumé PDF", action: () => window.open("assets/Ramesh_Aravind_Senior_SDET.pdf", "_blank", "noopener")},
+  {name: "Open résumé PDF", action: () => window.open("assets/Ramesh_Aravind_Senior_SDET_v3.pdf", "_blank", "noopener")},
   {name: "Email me", action: () => { location.href = document.querySelector('a[href^="mailto:"]').href; }}
 ];
 

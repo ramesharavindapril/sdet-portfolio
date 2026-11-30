@@ -5,7 +5,9 @@
 - `index.html` updates the StreamGuard case study, Hinge Health experience, DevOps skills and role-fit tags, and page metadata.
 - `assets/narration.json` updates the StreamGuard script. **Re-record `assets/audio/work.mp3`** to match before relying on the spoken version.
 - `assets/twin-knowledge.json` updates the StreamGuard stack answer and adds Docker, Kubernetes, and Temporal coverage.
-- `tests/portfolio.spec.ts` checks the stack, role-fit highlighting, AI twin answer, and v3 résumé link when the replacement PDF is present.
+- `tests/portfolio.spec.ts` checks the stack, role-fit highlighting, AI twin answer, and both v3 résumé entry points.
+- `assets/Ramesh_Aravind_Senior_SDET_v3.pdf` replaces `assets/Ramesh_Aravind_Senior_SDET.pdf` for public download.
+- `utilities.js` updates the command palette résumé entry to v3.
 - `CHANGELOG.md` records these changes and the narration follow-up.
 
 ## Portfolio companion

@@ -197,11 +197,19 @@ test("StreamGuard and the skills list reflect the deployment stack", async ({pag
   );
 });
 
-test("résumé download uses v3 when that PDF is supplied", async ({page, request}) => {
+test("résumé download and command palette use the v3 PDF", async ({page, request}) => {
   const v3Path = "assets/Ramesh_Aravind_Senior_SDET_v3.pdf";
   const pdf = await request.head(`./${v3Path}`);
-  test.skip(pdf.status() === 404, "The replacement v3 résumé PDF has not been supplied");
   expect(pdf.ok()).toBe(true);
   await page.goto("./");
   await expect(page.getByRole("link", {name: "Download résumé (PDF)"})).toHaveAttribute("href", v3Path);
+  await page.evaluate(() => {
+    window.open = (url?: string | URL) => {
+      document.documentElement.dataset.openedResume = String(url);
+      return null;
+    };
+  });
+  await page.getByRole("button", {name: "Commands", exact: true}).click();
+  await page.getByRole("button", {name: "Open résumé PDF", exact: true}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-opened-resume", v3Path);
 });
