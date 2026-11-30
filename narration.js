@@ -21,7 +21,7 @@ function render() {
   pause.textContent = audio.paused ? "Resume" : "Pause";
 }
 
-function stopTour() {
+function stopTour({restoreFocus = true} = {}) {
   touring = false;
   request++;
   audio.pause();
@@ -29,10 +29,11 @@ function stopTour() {
   controls.hidden = true;
   pause.disabled = false;
   render();
-  start.focus();
+  if (restoreFocus) start.focus();
 }
 
 async function play(clip) {
+  document.dispatchEvent(new Event("portfolio:narration"));
   const pending = ++request;
   if (current !== clip) {
     audio.pause();
@@ -88,8 +89,8 @@ for (const event of ["wheel", "touchmove"]) window.addEventListener(event, () =>
 document.addEventListener("keydown", event => {
   if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) follow.checked = false;
 });
-document.addEventListener("portfolio:skim", () => {
-  if (touring) stopTour();
+for (const event of ["portfolio:skim", "portfolio:avatar-speech"]) document.addEventListener(event, () => {
+  if (touring) stopTour({restoreFocus: false});
   else audio.pause();
 });
 

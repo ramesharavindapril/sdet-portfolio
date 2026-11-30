@@ -32,7 +32,7 @@ test("missing narration is disabled and transcripts are readable", async ({page}
   await expect(page.getByRole("button", {name: /Audio coming soon/})).toHaveCount(7);
   await expect(page.getByRole("button", {name: "Guided tour"})).toBeDisabled();
   await page.getByText("Transcript", {exact: true}).first().click();
-  await expect(page.getByText("I’m Ramesh Aravind,", {exact: false})).toBeVisible();
+  await expect(page.locator('[data-narration="hero"] details p')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -64,19 +64,31 @@ test("guided tour can pause, resume, skip and stop", async ({page}) => {
   await expect(page.getByRole("button", {name: "Guided tour"})).toBeFocused();
 });
 
-test("avatar modal traps focus and returns it after Escape", async ({page}) => {
+test("portrait starts the spoken intro, traps focus, and stops on Escape", async ({page}) => {
+  await page.addInitScript(() => {
+    const mock = {
+      speak(utterance: SpeechSynthesisUtterance) {
+        document.documentElement.dataset.spoken = utterance.text;
+        utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
+      },
+      cancel() { delete document.documentElement.dataset.spoken; }
+    };
+    Object.defineProperty(window, "speechSynthesis", {value: mock});
+  });
   await page.route("**/assets/media.json", route => route.fulfill({json: {intro: false, audio: []}}));
   await page.goto("./");
   const trigger = page.getByRole("button", {name: "Meet Ramesh"});
   await trigger.click();
   const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
-  await expect(dialog.getByText("Intro video coming soon.")).toBeVisible();
+  await expect(dialog.getByText("Speaking · Browser voice")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-spoken", /Playwright.*StreamGuard.*Codex/);
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", {name: "Stop speaking"})).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(page.locator("html")).not.toHaveAttribute("data-spoken", /./);
   await expect(trigger).toBeFocused();
 });
 
@@ -164,4 +176,13 @@ test("live assets and both QA demos work on mobile without browser errors", asyn
   expect(pdf.ok()).toBe(true);
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   expect(errors).toEqual([]);
+});
+
+test("light is the default even on a dark system and a manual choice persists", async ({page}) => {
+  await page.emulateMedia({colorScheme: "dark"});
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", {name: "Light theme"}).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

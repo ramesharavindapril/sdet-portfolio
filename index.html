@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Ramesh Aravind, Senior SDET in Bengaluru. Explore StreamGuard, AI-assisted quality engineering, and CI/CD automation.">
-<meta name="theme-color" content="#0a1220">
+<meta name="theme-color" content="#f5f8ff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ramesh Aravind | Senior SDET">
 <meta property="og:description" content="Quality engineering, StreamGuard, and AI-assisted release automation.">
@@ -37,7 +37,7 @@
 <button type="button" id="tour-start" disabled>Guided tour</button>
 <button type="button" id="skim-toggle" aria-pressed="false">Skim mode (30s)</button>
 <button type="button" id="command-open" aria-keyshortcuts="Control+K Meta+K">Commands</button>
-<button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+<button type="button" id="theme-toggle" aria-pressed="true">Light theme</button>
 <a href="assets/Ramesh_Aravind_Senior_SDET.pdf" download>Download résumé (PDF)</a>
 </div>
 <a class="contact-link" href="#contact">Get in touch</a>
@@ -53,8 +53,11 @@
 <div class="hero-actions">
 <a class="button" href="#work">Explore StreamGuard</a>
 <a class="secondary-button" href="#agentic">Run the AI workflow</a>
-<button class="secondary-button" id="meet" type="button">Meet Ramesh</button>
 </div>
+<button class="avatar-launch" id="meet" type="button" aria-haspopup="dialog">
+<span class="avatar-picture"><img src="assets/ramesh-aravind-520.jpg" width="52" height="52" alt=""></span>
+<span><strong>Meet Ramesh</strong><small>Tap my avatar for a spoken introduction</small></span>
+</button>
 </div>
 <div class="role-fit" aria-label="Role fit">
 <button type="button" data-fit="browser" aria-pressed="false">Playwright + TypeScript</button>
@@ -253,7 +256,13 @@
 <dialog id="intro-dialog" aria-labelledby="avatar-title">
 <h2 id="avatar-title">Meet Ramesh</h2>
 <button type="button" class="dialog-close" autofocus>Close</button>
-<div id="intro-media"><p role="status">Intro video coming soon.</p></div>
+<div class="avatar-intro">
+  <span class="avatar-picture" id="speaking-avatar"><img src="assets/ramesh-aravind-520.jpg" width="64" height="64" alt=""></span>
+  <div><p id="avatar-status" role="status">Spoken introduction uses your browser’s voice.</p>
+  <button class="secondary-button" id="avatar-speech" type="button">Hear introduction again</button></div>
+</div>
+<p id="avatar-transcript">Hi, I’m Ramesh Aravind, a Senior SDET in Bengaluru. I build browser and API tests with Playwright and TypeScript, and CI quality gates that help teams catch regressions earlier. I built StreamGuard to automate thirty-four video QA checks. I use Claude Code, Codex, and Cursor to investigate changes, draft tests, and review the evidence before a release.</p>
+<div id="intro-media" hidden></div>
 </dialog>
 <div id="tour-controls" class="tour-controls" hidden>
 <p id="tour-status" role="status"></p>

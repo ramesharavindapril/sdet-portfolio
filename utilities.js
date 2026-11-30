@@ -87,16 +87,13 @@ palette.addEventListener("keydown", event => {
 });
 
 const theme = document.querySelector("#theme-toggle");
-const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 function setTheme(mode) {
   document.documentElement.dataset.theme = mode;
+  document.querySelector('meta[name="theme-color"]').content = mode === "light" ? "#f5f8ff" : "#0a1220";
   theme.setAttribute("aria-pressed", String(mode === "light"));
 }
 const savedTheme = localStorage.getItem("portfolio-theme");
-setTheme(savedTheme ?? (systemTheme.matches ? "dark" : "light"));
-systemTheme.addEventListener("change", event => {
-  if (!localStorage.getItem("portfolio-theme")) setTheme(event.matches ? "dark" : "light");
-});
+setTheme(savedTheme === "dark" ? "dark" : "light");
 theme.addEventListener("click", () => {
   const mode = theme.getAttribute("aria-pressed") === "true" ? "dark" : "light";
   setTheme(mode);

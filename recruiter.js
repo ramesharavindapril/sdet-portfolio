@@ -29,8 +29,55 @@ const intro = document.querySelector("#intro-dialog");
 const introMedia = document.querySelector("#intro-media");
 wireDialog(intro);
 let introLoaded = false;
+const speechButton = document.querySelector("#avatar-speech");
+const avatarStatus = document.querySelector("#avatar-status");
+const portrait = document.querySelector("#speaking-avatar");
+const synthesis = window.speechSynthesis;
+let utterance;
+
+function stopSpeech(message = "Spoken introduction uses your browser’s voice.") {
+  const previous = utterance;
+  utterance = undefined;
+  if (previous) synthesis.cancel();
+  portrait.classList.remove("speaking");
+  speechButton.textContent = "Hear introduction again";
+  avatarStatus.textContent = message;
+}
+
+function speakIntro() {
+  if (!synthesis || !window.SpeechSynthesisUtterance) {
+    speechButton.hidden = true;
+    avatarStatus.textContent = "Spoken audio is unavailable in this browser. Read the introduction below.";
+    return;
+  }
+  document.dispatchEvent(new Event("portfolio:avatar-speech"));
+  const speech = new SpeechSynthesisUtterance(document.querySelector("#avatar-transcript").textContent.trim());
+  speech.lang = "en-IN";
+  utterance = speech;
+  speechButton.textContent = "Stop speaking";
+  avatarStatus.textContent = "Starting spoken introduction…";
+  speech.onstart = () => {
+    if (utterance !== speech) return;
+    portrait.classList.add("speaking");
+    avatarStatus.textContent = "Speaking · Browser voice";
+  };
+  speech.onend = () => { if (utterance === speech) stopSpeech(); };
+  speech.onerror = () => {
+    if (utterance === speech) stopSpeech("Spoken audio is unavailable. Read the introduction below.");
+  };
+  synthesis.speak(speech);
+}
+
+speechButton.addEventListener("click", () => {
+  if (utterance) stopSpeech();
+  else speakIntro();
+});
+document.addEventListener("portfolio:narration", () => {
+  if (utterance) stopSpeech();
+});
 document.querySelector("#meet").addEventListener("click", async () => {
   openDialog(intro);
+  speakIntro();
   if (introLoaded) return;
   introLoaded = true;
   const media = await fetch("assets/media.json").then(response => response.json()).catch(() => ({}));
@@ -49,9 +96,14 @@ document.querySelector("#meet").addEventListener("click", async () => {
   }
   video.addEventListener("error", () => { introMedia.textContent = "Intro video unavailable."; });
   video.src = "assets/video/intro.mp4";
+  video.addEventListener("play", () => { if (utterance) stopSpeech(); });
   introMedia.replaceChildren(video);
+  introMedia.hidden = false;
 });
-intro.addEventListener("close", () => intro.querySelector("video")?.pause());
+intro.addEventListener("close", () => {
+  if (utterance) stopSpeech();
+  intro.querySelector("video")?.pause();
+});
 
 const skim = document.querySelector("#skim-toggle");
 function setSkim(active) {
