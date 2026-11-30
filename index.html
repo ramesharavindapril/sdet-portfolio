@@ -8,21 +8,24 @@
 <title>Ramesh Aravind | Senior SDET</title>
 <link rel="stylesheet" href="style.css">
 <script src="demo.js" defer></script>
+<script src="narration.js" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><div class="site-header shell">
 <a class="brand" href="#top">RA<span>.</span></a>
 <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#agentic">AI workflow</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
+<button type="button" id="tour-start" disabled>Guided tour</button>
 <a class="contact-link" href="#contact">Get in touch</a>
 </div></header>
 <main id="main">
-<section class="hero shell" aria-labelledby="intro">
+<section id="hero" class="hero shell" aria-labelledby="intro">
 <div>
 <p class="eyebrow">Senior SDET · Bengaluru, India</p>
 <h1 id="intro">Ramesh<br>Aravind<span>.</span></h1>
 <p class="lead">I build automated systems that catch regressions early and make releases easier to trust.</p>
 <p class="intro">7+ years in quality engineering, from browser and API automation to distributed video validation and CI guardrails for AI-generated code.</p>
+<div class="narration" data-narration="hero"></div>
 <div class="hero-actions">
 <a class="button" href="#work">Explore StreamGuard</a>
 <a class="secondary-button" href="#agentic">Run the AI workflow</a>
@@ -43,6 +46,7 @@
 <p class="eyebrow">Featured case study · Hinge Health</p>
 <h2 id="work-title">StreamGuard</h2>
 <p class="section-lead">Automated QA for generated exercise videos.</p>
+<div class="narration" data-narration="work"></div>
 <div class="case-layout">
 <div>
 <h3>From manual review to distributed validation</h3>
@@ -68,10 +72,11 @@
 <noscript><p>Enable JavaScript to switch sample reports.</p></noscript>
 </div>
 </div>
-<div class="ai-case">
+<div class="ai-case" id="testing">
 <div>
 <p class="eyebrow">AI-assisted quality engineering</p>
 <h3>Testing 2.0</h3>
+<div class="narration" data-narration="testing"></div>
 <p>I use Claude Code, MCP servers and Cursor AI to accelerate framework work and test generation. I’m building standards for using those tools in SDET work, backed by the same merge gates as other code changes.</p>
 </div>
 <div>
@@ -88,6 +93,7 @@
 <p class="eyebrow">Agentic quality engineering</p>
 <h2 id="agent-title">From code change to release decision.</h2>
 <p class="section-lead">Explore how I approach AI-assisted test design, failure triage, and release guardrails.</p>
+<div class="narration" data-narration="agentic"></div>
 <div class="agent-layout">
 <div class="agents">
 <article><h3>Claude Code</h3><p>Trace requirements across a codebase, identify affected workflows, and draft a focused test plan using the available project context.</p></article>
@@ -116,6 +122,7 @@
 <section class="shell history section" id="experience">
 <p class="eyebrow">Career</p>
 <h2>Experience</h2>
+<div class="narration" data-narration="experience"></div>
 <article class="job">
 <div><p class="dates">Mar 2025 – Present · Bengaluru</p><h3>Senior SDET, Quality &amp; Automation</h3><p>JoulestoWatts Business Solutions<br>Client: Hinge Health · Healthcare SaaS</p></div>
 <ul>
@@ -149,6 +156,7 @@
 <div class="shell">
 <p class="eyebrow">Technical toolkit</p>
 <h2>Skills</h2>
+<div class="narration" data-narration="skills"></div>
 <dl class="skill-grid">
 <div><dt>Test automation</dt><dd>Selenium WebDriver, Playwright, Cypress, TestNG, JUnit, Cucumber BDD, Page Object Model</dd></div>
 <div><dt>API and backend</dt><dd>REST Assured, Postman, OpenAPI schema validation, contract testing, data integrity checks</dd></div>
@@ -164,8 +172,16 @@
 </main>
 <footer id="contact" class="shell section">
 <h2>Get in touch</h2>
+<div class="narration" data-narration="contact"></div>
 <p>For Senior SDET, quality platform and AI-assisted automation roles.</p>
 <div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a></div>
 </footer>
+<div id="tour-controls" class="tour-controls" hidden>
+<p id="tour-status" role="status"></p>
+<button id="tour-pause" type="button">Pause</button>
+<button id="tour-skip" type="button">Skip</button>
+<button id="tour-stop" type="button">Stop</button>
+<label><input id="tour-follow" type="checkbox"> Follow sections</label>
+</div>
 </body>
 </html>

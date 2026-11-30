@@ -229,3 +229,23 @@ section[id], footer[id] { scroll-margin-top: 7rem; }
   #agent-output li { animation: arrive .25s ease-out both; }
   @keyframes grid-motion { to { background-position: 3rem 3rem; } }
 }
+
+[hidden] { display: none !important; }
+.narration { margin-block: .7rem 1.25rem; }
+.narration button, .tour-controls button, .masthead button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: .4rem; padding: .4rem .7rem; font: inherit; cursor: pointer;
+}
+button:disabled { cursor: default; }
+.narration button:disabled, .masthead button:disabled { color: var(--muted); }
+.narration progress { width: 5rem; height: .45rem; accent-color: var(--lime); }
+.narration summary { cursor: pointer; width: fit-content; margin-top: .4rem; }
+.narration details p { max-width: 55ch; }
+.tour-controls {
+  position: fixed; z-index: 3; bottom: 1rem; right: 1rem;
+  max-width: calc(100% - 2rem); padding: .85rem;
+  border: 1px solid var(--line); border-radius: .65rem; background: var(--base);
+}
+.tour-controls p { margin-top: 0; }
+.tour-controls label { margin-top: .5rem; }
+.tour-active { outline: 2px solid var(--lime); outline-offset: -2px; }
