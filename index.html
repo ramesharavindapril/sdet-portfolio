@@ -21,11 +21,11 @@
 {"@context":"https://schema.org","@type":"Person","name":"Ramesh Aravind","jobTitle":"Senior SDET","url":"https://ramesharavindapril.github.io/sdet-portfolio/","image":"https://ramesharavindapril.github.io/sdet-portfolio/assets/ramesh-aravind.jpg","sameAs":["https://www.linkedin.com/in/ramesh-aravind-b13436296/","https://github.com/ramesharavindapril"]}
 </script>
 <title>Ramesh Aravind | Senior SDET</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=companion">
 <script src="demo.js" defer></script>
-<script src="narration.js" type="module"></script>
+<script src="companion.js?v=companion" type="module"></script>
 <script src="twin.js" type="module"></script>
-<script src="utilities.js?v=avatar-direct" type="module"></script>
+<script src="utilities.js?v=companion" type="module"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,6 @@
 <a class="brand" href="#top">RA<span>.</span></a>
 <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#agentic">AI workflow</a><a href="#experience">Experience</a><a href="#skills">Skills</a></nav>
 <div class="header-tools">
-<button type="button" id="tour-start" disabled>Guided tour</button>
 <button type="button" id="skim-toggle" aria-pressed="false">Skim mode (30s)</button>
 <button type="button" id="command-open" aria-keyshortcuts="Control+K Meta+K">Commands</button>
 <button type="button" id="theme-toggle" aria-pressed="true">Light theme</button>
@@ -48,15 +47,10 @@
 <h1 id="intro">Ramesh<br>Aravind<span>.</span></h1>
 <p class="lead">I build automated systems that catch regressions early and make releases easier to trust.</p>
 <p class="intro">7+ years in quality engineering, from browser and API automation to distributed video validation and CI guardrails for AI-generated code.</p>
-<div class="narration" data-narration="hero"></div>
 <div class="hero-actions">
 <a class="button" href="#work">Explore StreamGuard</a>
 <a class="secondary-button" href="#agentic">Run the AI workflow</a>
 </div>
-<button class="avatar-launch" id="meet" type="button" aria-haspopup="dialog">
-<span class="avatar-picture"><img src="assets/ramesh-aravind-520.jpg" width="52" height="52" alt=""></span>
-<span><strong>Meet Ramesh</strong><small>Tap my avatar for a spoken introduction</small></span>
-</button>
 </div>
 <div class="role-fit" aria-label="Role fit">
 <button type="button" data-fit="browser" aria-pressed="false">Playwright + TypeScript</button>
@@ -86,7 +80,6 @@
 <p class="eyebrow">Featured case study · Hinge Health</p>
 <h2 id="work-title">StreamGuard</h2>
 <p class="section-lead">Automated QA for generated exercise videos.</p>
-<div class="narration" data-narration="work"></div>
 <div class="case-layout">
 <div>
 <h3>From manual review to distributed validation</h3>
@@ -116,7 +109,6 @@
 <div>
 <p class="eyebrow">AI-assisted quality engineering</p>
 <h3>Testing 2.0</h3>
-<div class="narration" data-narration="testing"></div>
 <p>I use Claude Code, MCP servers and Cursor AI to accelerate framework work and test generation. I’m building standards for using those tools in SDET work, backed by the same merge gates as other code changes.</p>
 </div>
 <div>
@@ -137,7 +129,6 @@
 <p class="eyebrow">Agentic quality engineering</p>
 <h2 id="agent-title">From code change to release decision.</h2>
 <p class="section-lead">Explore how I approach AI-assisted test design, failure triage, and release guardrails.</p>
-<div class="narration" data-narration="agentic"></div>
 <div class="agent-layout">
 <div class="agents">
 <article><h3>Claude Code</h3><p>Trace requirements across a codebase, identify affected workflows, and draft a focused test plan using the available project context.</p></article>
@@ -170,7 +161,6 @@
 <section class="shell history section" data-tags="browser" id="experience">
 <p class="eyebrow">Career</p>
 <h2>Experience</h2>
-<div class="narration" data-narration="experience"></div>
 <article class="job">
 <div><p class="dates">Mar 2025 – Present · Bengaluru</p><h3>Senior SDET, Quality &amp; Automation</h3><p>JoulestoWatts Business Solutions<br>Client: Hinge Health · Healthcare SaaS</p></div>
 <ul>
@@ -205,7 +195,6 @@
 <div class="shell">
 <p class="eyebrow">Technical toolkit</p>
 <h2>Skills</h2>
-<div class="narration" data-narration="skills"></div>
 <dl class="skill-grid">
 <div data-tags="browser"><dt>Test automation</dt><dd>Selenium WebDriver, Playwright, Cypress, TestNG, JUnit, Cucumber BDD, Page Object Model</dd></div>
 <div data-tags="ci"><dt>API and backend</dt><dd>REST Assured, Postman, OpenAPI schema validation, contract testing, data integrity checks</dd></div>
@@ -237,7 +226,6 @@
 </main>
 <footer id="contact" class="shell section">
 <h2>Get in touch</h2>
-<div class="narration" data-narration="contact"></div>
 <p>For Senior SDET, quality platform and AI-assisted automation roles.</p>
 <div class="contact-actions"><a class="button" href="mailto:ramesharavindapril@gmail.com">Email Ramesh</a><a href="https://www.linkedin.com/in/ramesh-aravind-b13436296/">LinkedIn</a><a href="https://github.com/ramesharavindapril">GitHub</a>
 <a href="assets/Ramesh_Aravind_Senior_SDET.pdf" download>Download résumé (PDF)</a>
@@ -252,24 +240,36 @@
 <ul id="command-results"></ul>
 <p id="command-empty" role="status" hidden>No matching commands.</p>
 </dialog>
-<dialog id="intro-dialog" aria-labelledby="avatar-title">
-<h2 id="avatar-title">Meet Ramesh</h2>
-<button type="button" class="dialog-close" autofocus>Close</button>
-<div class="avatar-intro">
-  <span class="avatar-picture" id="speaking-avatar"><img src="assets/ramesh-aravind-520.jpg" width="64" height="64" alt=""></span>
-  <div><p id="avatar-status" role="status">Hear my 27-second introduction.</p>
-  <button class="secondary-button" id="avatar-speech" type="button">Hear introduction again</button>
-  <a id="avatar-audio-link" href="assets/audio/avatar.mp3?v=avatar-direct" target="_blank" rel="noopener">Open audio separately</a></div>
-</div>
-<p id="avatar-transcript" hidden>Hi, I’m Ramesh Aravind, a Senior SDET in Bengaluru. I build browser and API tests with Playwright and TypeScript, and CI quality gates that help teams catch regressions earlier. I built StreamGuard to automate thirty-four video QA checks. I use Claude Code, Codex, and Cursor to investigate changes, draft tests, and review the evidence before a release.</p>
-<div id="intro-media" hidden></div>
-</dialog>
-<div id="tour-controls" class="tour-controls" hidden>
-<p id="tour-status" role="status"></p>
-<button id="tour-pause" type="button">Pause</button>
-<button id="tour-skip" type="button">Skip</button>
-<button id="tour-stop" type="button">Stop</button>
-<label><input id="tour-follow" type="checkbox" checked> Follow sections</label>
-</div>
+<aside id="portfolio-guide" class="portfolio-guide" aria-label="Portfolio companion">
+  <div id="guide-invitation" class="guide-invitation">Hi! I'm Ramesh, your SDET. Click me to explore my portfolio!</div>
+  <section id="guide-panel" class="guide-panel" aria-labelledby="guide-title" hidden>
+    <header>
+      <h2 id="guide-title">Explore with Ramesh</h2>
+      <button id="guide-close" type="button" aria-label="Close portfolio companion">Close</button>
+    </header>
+    <p id="guide-section">Viewing About Me</p>
+    <div class="guide-options" aria-label="Portfolio sections">
+      <button type="button" data-guide="hero">About Me</button>
+      <button type="button" data-guide="skills">Skills</button>
+      <button type="button" data-guide="work">Projects</button>
+      <button type="button" data-guide="testing">Testing 2.0</button>
+      <button type="button" data-guide="agentic">AI workflow</button>
+      <button type="button" data-guide="experience">Experience</button>
+      <button type="button" data-guide="contact">Contact</button>
+    </div>
+    <div class="guide-controls" aria-label="Voice controls">
+      <button type="button" id="guide-listen">Listen to this section</button>
+      <button type="button" id="guide-pause" hidden>Pause</button>
+      <button type="button" id="guide-stop" hidden>Stop</button>
+      <button type="button" id="guide-mute" aria-pressed="false">Mute</button>
+    </div>
+    <label class="guide-follow"><input id="guide-follow" type="checkbox"> Speak as I scroll</label>
+    <p id="guide-status" role="status"></p>
+    <a id="guide-audio" target="_blank" rel="noopener" hidden>Open section audio separately</a>
+  </section>
+  <button id="guide-avatar" class="guide-avatar" type="button" aria-label="Open portfolio companion" aria-controls="guide-panel" aria-expanded="false">
+    <span class="guide-face" aria-hidden="true"></span><span class="guide-indicator" aria-hidden="true"></span>
+  </button>
+</aside>
 </body>
 </html>

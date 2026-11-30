@@ -1,4 +1,4 @@
-import {mkdir, readFile, writeFile} from "node:fs/promises";
+import {access, mkdir, readFile, writeFile} from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 const {SARVAM_API_KEY: key, SARVAM_VOICE_ID: voiceId} = process.env;
@@ -11,19 +11,36 @@ if (!/^svc-[\w-]+$/.test(voiceId)) {
   process.exit(1);
 }
 
-const page = await readFile(new URL("index.html", root), "utf8");
-const transcript = page.match(/<p id="avatar-transcript" hidden>([^<]+)<\/p>/)?.[1].trim();
-if (!transcript || [...transcript].length > 1000) {
-  console.error("The avatar transcript must contain 1–1000 plain-text characters.");
+const sections = JSON.parse(await readFile(new URL("assets/narration.json", root), "utf8"));
+const args = process.argv.slice(2);
+const selected = args.length ? sections.filter(section => args.includes(section.id)) : sections;
+if (!selected.length || args.some(id => !sections.some(section => section.id === id))) {
+  console.error("Pass valid section IDs, or omit them to generate all missing clips.");
   process.exit(1);
 }
-const form = new FormData();
-form.set("text", transcript);
-form.set("voice_id", voiceId);
-form.set("language_code", "en-IN");
-form.set("output_audio_codec", "mp3");
+await mkdir(new URL("assets/audio/", root), {recursive: true});
+for (const section of selected) {
+  const output = new URL(section.audio, root);
+  if (!args.length && await access(output).then(() => true, () => false)) continue;
+  try {
+    await generate(section.text, output);
+    console.log(`Generated ${section.audio}`);
+  } catch (error) {
+    console.error(`Could not generate ${section.id}.`, error instanceof Error ? error.message : "");
+    process.exitCode = 1;
+    // Stop on provider errors to avoid repeating a failing paid request.
+    break;
+  }
+}
 
-try {
+async function generate(transcript, output) {
+  if (!transcript || [...transcript].length > 1000) throw new Error("Narration must contain 1–1000 characters.");
+  const form = new FormData();
+  form.set("text", transcript);
+  form.set("voice_id", voiceId);
+  form.set("language_code", "en-IN");
+  form.set("output_audio_codec", "mp3");
+
   const response = await fetch("https://api.sarvam.ai/voices/clone", {
     method: "POST",
     headers: {"api-subscription-key": key},
@@ -38,13 +55,5 @@ try {
   if (mp3.length < 4 || (mp3.toString("ascii", 0, 3) !== "ID3" &&
     !(mp3[0] === 0xff && (mp3[1] & 0xe0) === 0xe0))) throw new Error("Sarvam returned invalid MP3 data.");
 
-  const manifestPath = new URL("assets/media.json", root);
-  const media = JSON.parse(await readFile(manifestPath, "utf8"));
-  await mkdir(new URL("assets/audio/", root), {recursive: true});
-  await writeFile(new URL("assets/audio/avatar.mp3", root), mp3);
-  await writeFile(manifestPath, JSON.stringify({...media, avatarAudio: true}, null, 2) + "\n");
-  console.log("Generated assets/audio/avatar.mp3 and enabled it in assets/media.json.");
-} catch (error) {
-  console.error("Could not generate the avatar audio.", error instanceof Error ? error.message : "");
-  process.exitCode = 1;
+  await writeFile(output, mp3);
 }

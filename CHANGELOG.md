@@ -1,5 +1,10 @@
 # Changelog
 
+## Portfolio companion
+
+- Consolidated section narration into a floating companion with scroll tracking, animated movement, voice controls, and an opt-in scroll narration mode.
+- Added Sarvam-cloned section recordings and a browser speech fallback.
+
 ## Recruiter experience
 
 - Added section transcripts, optional narration, and a guided tour with playback controls.

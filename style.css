@@ -231,24 +231,11 @@ section[id], footer[id] { scroll-margin-top: 7rem; }
 }
 
 [hidden] { display: none !important; }
-.narration { margin-block: .7rem 1.25rem; }
-.narration button, .tour-controls button, .masthead button {
+.masthead button {
   background: var(--panel); color: var(--text); border: 1px solid var(--line);
   border-radius: .4rem; padding: .4rem .7rem; font: inherit; cursor: pointer;
 }
 button:disabled { cursor: default; }
-.narration button:disabled, .masthead button:disabled { color: var(--muted); }
-.narration progress { width: 5rem; height: .45rem; accent-color: var(--lime); }
-.narration summary { cursor: pointer; width: fit-content; margin-top: .4rem; }
-.narration details p { max-width: 55ch; }
-.tour-controls {
-  position: fixed; z-index: 3; bottom: 1rem; right: 1rem;
-  max-width: calc(100% - 2rem); padding: .85rem;
-  border: 1px solid var(--line); border-radius: .65rem; background: var(--base);
-}
-.tour-controls p { margin-top: 0; }
-.tour-controls label { margin-top: .5rem; }
-.tour-active { outline: 2px solid var(--lime); outline-offset: -2px; }
 .header-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
 .site-header { flex-wrap: wrap; padding-block: .5rem; }
 button.secondary-button, .role-fit button, .dialog-close {
@@ -269,7 +256,7 @@ dialog {
 dialog::backdrop { background: #050810d9; }
 dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
 dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050810; }
-.skim nav, .skim .contact-link, .skim #tour-start, .skim #hero > :not(.metrics),
+.skim nav, .skim .contact-link, .skim #hero > :not(.metrics),
 .skim #projects, .skim #experience, .skim #skills, .skim #contact > :not(.contact-actions) { display: none; }
 .skim #hero, .skim #contact { padding-block: 1rem; }
 .skim #skim-summary { margin-block: 1rem; }
@@ -319,34 +306,102 @@ dialog video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #050
   section[id], footer[id], #testing { scroll-margin-top: 12rem; }
   .pipeline-demo .pipeline { grid-template-columns: repeat(2, 1fr); }
 }
-.narration { min-height: 4.6rem; }
 #testing, #twin { scroll-margin-top: 8rem; }
 @media (max-width: 640px) {
   section[id], footer[id], #testing, #twin { scroll-margin-top: 11rem; }
 }
 
-.avatar-launch {
-  display: inline-flex; align-items: center; gap: .75rem; max-width: 100%;
-  margin-top: 1.15rem; padding: .45rem .85rem .45rem .45rem;
-  border: 1px solid var(--line); border-radius: 1rem;
-  background: var(--panel); color: var(--text); font: inherit;
-  cursor: pointer; text-align: start;
+.portfolio-guide {
+  position: fixed;
+  inset-inline-end: max(.8rem, env(safe-area-inset-right));
+  inset-block-end: max(.8rem, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+  gap: .65rem;
+  pointer-events: none;
 }
-.avatar-launch:hover { border-color: var(--lime); }
-.avatar-launch strong, .avatar-launch small { display: block; }
-.avatar-launch small { color: var(--muted); font-size: .875rem; }
-.avatar-picture {
-  display: inline-grid; place-items: center; flex-shrink: 0;
-  padding: .17rem; border: 2px solid var(--lime); border-radius: 50%;
+.guide-invitation, .guide-panel {
+  width: min(22rem, calc(100vw - 1.6rem));
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--base);
+  box-shadow: 0 8px 26px #0003;
 }
-.avatar-picture img { display: block; object-fit: cover; object-position: 53% center; border-radius: 50%; }
-.avatar-intro { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
-.avatar-intro p { margin: 0 0 .35rem; }
-.avatar-intro .secondary-button { padding: .35rem .65rem; }
-.avatar-picture.speaking { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--lime) 28%, transparent); }
+.guide-invitation {
+  width: min(15.5rem, calc(100vw - 6.5rem));
+  position: absolute;
+  inset-inline-end: 4.65rem;
+  inset-block-end: .15rem;
+  padding: .55rem .7rem;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.guide-panel {
+  pointer-events: auto;
+  padding: .9rem;
+  max-height: min(66dvh, calc(100dvh - 6rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.guide-panel header { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+.guide-panel h2 { font-size: 1.25rem; letter-spacing: -.04em; text-wrap: pretty; }
+.guide-panel p { margin: .4rem 0; font-size: .875rem; }
+.guide-panel p:empty { margin: 0; }
+.guide-options, .guide-controls { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0; }
+.guide-panel button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: .875rem;
+  padding: .4rem .55rem;
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.guide-panel button:hover, .guide-panel button[aria-current], .guide-panel button[aria-pressed="true"] {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+.guide-follow { display: flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 500; }
+.guide-follow input { accent-color: var(--lime); }
+.guide-avatar {
+  pointer-events: auto;
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: .18rem;
+  border: 2px solid #3877ec;
+  border-radius: 50%;
+  background: var(--base);
+  box-shadow: 0 0 0 3px #4dabff40, 0 6px 18px #10255555;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.guide-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #adc9ef url("assets/portfolio-companion.jpg") 65% 10% / 470% auto no-repeat;
+}
+.guide-indicator {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  width: .95rem;
+  height: .95rem;
+  border: 2px solid var(--base);
+  border-radius: 50%;
+  background: #1ed797;
+  box-shadow: 0 0 .65rem #1ed797a0;
+}
+.guide-speaking .guide-avatar { box-shadow: 0 0 0 4px #3f8cff88, 0 0 1.4rem #3f8cff88; }
+.guide-speaking .guide-indicator { background: #4abaff; }
+#contact { padding-bottom: max(7rem, 9vw); }
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-picture.speaking { animation: avatar-voice 1.4s ease-out infinite alternate; }
-  @keyframes avatar-voice { to { box-shadow: 0 0 0 .48rem color-mix(in srgb, var(--lime) 18%, transparent); } }
+  .guide-avatar .guide-face { animation: guide-idle 4s ease-in-out infinite; }
+  .guide-speaking .guide-avatar .guide-face { animation: guide-speak .55s ease-in-out infinite alternate; }
+  @keyframes guide-idle { 0%, 88%, 100% { scale: 1; } 94% { scale: .95; } }
+  @keyframes guide-speak { to { scale: 1.06; } }
 }
-#meet { scroll-margin-top: 12rem; }
-#avatar-audio-link { display: inline-block; margin: .35rem .25rem; }

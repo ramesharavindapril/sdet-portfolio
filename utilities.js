@@ -1,10 +1,9 @@
-import {openDialog, wireDialog} from "./recruiter.js?v=avatar-direct";
+import {openDialog, wireDialog} from "./recruiter.js?v=companion";
 
 const palette = document.querySelector("#command-dialog");
 const search = document.querySelector("#command-search");
 const results = document.querySelector("#command-results");
 const skim = document.querySelector("#skim-toggle");
-const tour = document.querySelector("#tour-start");
 
 const jump = id => {
   if (skim.getAttribute("aria-pressed") === "true") skim.click();
@@ -19,9 +18,10 @@ const commands = [
   ...[["Home", "hero"], ["StreamGuard", "work"], ["Testing 2.0", "testing"], ["Agentic workflow", "agentic"],
     ["Experience", "experience"], ["Skills", "skills"], ["AI twin", "twin"], ["Contact", "contact"]]
     .map(([name, id]) => ({name, action: () => jump(id)})),
-  {name: "Start guided tour", available: () => !tour.disabled, action: () => {
-    if (skim.getAttribute("aria-pressed") === "true") skim.click();
-    tour.click();
+  {name: "Open portfolio companion", action: () => {
+    const avatar = document.querySelector("#guide-avatar");
+    if (avatar.getAttribute("aria-expanded") === "false") avatar.click();
+    else avatar.focus();
   }},
   {name: "Toggle skim mode", action: () => skim.click()},
   {name: "Open résumé PDF", action: () => window.open("assets/Ramesh_Aravind_Senior_SDET.pdf", "_blank", "noopener")},

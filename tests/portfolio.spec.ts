@@ -1,82 +1,59 @@
-import {expect, test, type Page} from "@playwright/test";
+import {expect, test} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-async function enableNarration(page: Page) {
-  await page.route("**/assets/media.json", route => route.fulfill({json: {audio: ["hero", "work"]}}));
-  const sampleRate = 8000;
-  const samples = Buffer.alloc(sampleRate * 20 * 2);
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(samples.length + 36, 4);
-  header.write("WAVEfmt ", 8);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(samples.length, 40);
-  await page.route("**/assets/audio/*.mp3", route => route.fulfill({
-    contentType: "audio/wav", body: Buffer.concat([header, samples])
-  }));
-}
-
-test("missing narration is disabled and transcripts are readable", async ({page}) => {
-  await page.route("**/assets/media.json", route => route.fulfill({json: {audio: []}}));
-  const errors: string[] = [];
-  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-  page.on("pageerror", error => errors.push(error.message));
+test("companion starts silent and replaces the old narration controls", async ({page}) => {
+  const mediaRequests: string[] = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname.endsWith(".mp3")) mediaRequests.push(request.url());
+  });
   await page.goto("./");
-  await expect(page.getByRole("button", {name: /Audio coming soon/})).toHaveCount(7);
-  await expect(page.getByRole("button", {name: "Guided tour"})).toBeDisabled();
-  await page.getByText("Transcript", {exact: true}).first().click();
-  await expect(page.locator('[data-narration="hero"] details p')).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test("only the selected narration plays", async ({page}) => {
-  await enableNarration(page);
-  await page.goto("./");
-  const intro = page.locator('[data-narration="hero"] button');
-  const work = page.locator('[data-narration="work"] button');
-  await intro.click();
-  await expect(intro).toHaveText("Pause narration");
-  await work.click();
-  await expect(work).toHaveText("Pause narration");
-  await expect(intro).toHaveText("▶ Listen (~25s)");
-});
-
-test("guided tour can pause, resume, skip and stop", async ({page}) => {
-  await enableNarration(page);
-  await page.goto("./");
-  await page.getByRole("button", {name: "Guided tour"}).click();
-  await expect(page.locator("#tour-status")).toContainText("Introduction");
-  await page.locator("#tour-pause").click();
-  await expect(page.locator("#tour-pause")).toHaveText("Resume");
-  await page.locator("#tour-pause").click();
-  await expect(page.locator("#tour-pause")).toHaveText("Pause");
-  await page.locator("#tour-skip").click();
-  await expect(page.locator("#tour-status")).toContainText("StreamGuard");
-  await page.locator("#tour-stop").click();
-  await expect(page.locator("#tour-controls")).toBeHidden();
-  await expect(page.getByRole("button", {name: "Guided tour"})).toBeFocused();
-});
-
-test("avatar dialog traps focus and returns it after Escape", async ({page}) => {
-  await page.goto("./");
-  const trigger = page.getByRole("button", {name: /Meet Ramesh/});
-  await trigger.click();
-  const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
-  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(dialog.getByRole("link", {name: "Open audio separately"})).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("button", {name: "Close"})).toBeFocused();
+  await expect(page.getByText("Hi! I'm Ramesh, your SDET. Click me to explore my portfolio!")).toBeVisible();
+  await expect(page.getByText(/Audio coming soon|Transcript/)).toHaveCount(0);
+  await expect(page.locator("#guide-panel")).toBeHidden();
+  expect(mediaRequests).toEqual([]);
+  await page.getByRole("button", {name: "Open portfolio companion"}).click();
+  await expect(page.getByRole("button", {name: "Close portfolio companion", exact: true}).first()).toBeVisible();
+  expect(mediaRequests).toEqual([]);
   await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(page.locator("#guide-panel")).toBeHidden();
+  await expect(page.getByRole("button", {name: "Open portfolio companion"})).toBeFocused();
+});
+
+test("section selection scrolls and plays the real Sarvam clip with controls", async ({page}) => {
+  await page.goto("./");
+  await page.getByRole("button", {name: "Open portfolio companion"}).click();
+  const panel = page.locator("#guide-panel");
+  const response = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/assets/audio/skills.mp3"));
+  await panel.getByRole("button", {name: "Skills", exact: true}).click();
+  expect((await response).ok()).toBe(true);
+  await expect(panel.getByRole("status")).toHaveText("Speaking · Skills");
+  await expect(panel.getByText("Viewing Skills")).toBeVisible();
+  await expect(page.locator("#skills")).toBeInViewport();
+  await panel.getByRole("button", {name: "Pause", exact: true}).click();
+  await expect(panel.getByRole("status")).toHaveText("Paused.");
+  await panel.getByRole("button", {name: "Resume", exact: true}).click();
+  await expect(panel.getByRole("status")).toHaveText("Speaking · Skills");
+  await panel.getByRole("button", {name: "Stop", exact: true}).click();
+  await expect(panel.getByRole("status")).toHaveText("Stopped.");
+  await panel.getByRole("button", {name: "Mute", exact: true}).click();
+  await panel.getByRole("button", {name: "Contact", exact: true}).click();
+  await expect(panel.getByRole("status")).toHaveText("Voice muted · Contact");
+  await expect(page.locator("#contact")).toBeInViewport();
+});
+
+test("mobile scroll tracking respects reduced motion and voice opt-in", async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto("./");
+  await page.getByRole("button", {name: "Open portfolio companion"}).click();
+  const panel = page.locator("#guide-panel");
+  await page.locator("#experience").scrollIntoViewIfNeeded();
+  await expect(panel.getByText("Viewing Experience")).toBeVisible();
+  await expect(panel.getByRole("status")).toBeEmpty();
+  expect(await page.locator("#guide-avatar").evaluate(avatar => avatar.getAnimations().length)).toBe(0);
+  await panel.getByLabel("Speak as I scroll").check();
+  await expect(panel.getByRole("status")).toHaveText("Speaking · Experience");
+  await page.locator("#work").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
+  await expect(panel.getByRole("status")).toHaveText("Speaking · Projects");
 });
 
 test("skim mode persists across reloads", async ({page}) => {
@@ -133,7 +110,7 @@ test("mobile layout and both themes pass axe", async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
   await page.goto("./");
   const theme = page.getByRole("button", {name: "Light theme"});
-  await expect(page.locator(".narration button")).toHaveCount(7);
+  await page.getByRole("button", {name: "Open portfolio companion"}).click();
   for (const mode of ["light", "dark"]) {
     if (await theme.getAttribute("aria-pressed") !== String(mode === "light")) await theme.click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -179,16 +156,23 @@ test("the static server keeps Sarvam credentials private", async ({request}) => 
   expect(response.status()).toBe(404);
 });
 
-test("portrait plays the published cloned voice and hides the transcript", async ({page, request}) => {
-  const manifest = await (await request.get("./assets/media.json")).json();
-  test.skip(!manifest.avatarAudio, "Cloned avatar audio has not been generated");
+test("all seven deployed narration files are available", async ({request}) => {
+  const narration = await (await request.get("./assets/narration.json")).json();
+  expect(narration).toHaveLength(7);
+  for (const section of narration) {
+    const response = await request.head(`./${section.audio}`);
+    expect(response.ok(), section.id).toBe(true);
+    expect(response.headers()["content-type"]).toMatch(/^audio\//);
+  }
+});
+
+test("the visible avatar rolls to the next section when motion is enabled", async ({page}) => {
+  await page.emulateMedia({reducedMotion: "no-preference"});
   await page.goto("./");
-  const audioResponse = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/assets/audio/avatar.mp3"));
-  await page.getByRole("button", {name: /Meet Ramesh/}).click();
-  expect((await audioResponse).ok()).toBe(true);
-  const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
-  await expect(dialog.getByText("Speaking · Ramesh’s cloned voice")).toBeVisible();
-  await expect(dialog.locator("#avatar-transcript")).toBeHidden();
-  await dialog.getByRole("button", {name: "Stop speaking"}).click();
-  await expect(dialog.getByRole("button", {name: "Hear introduction again"})).toBeVisible();
+  await page.locator("#skills").evaluate(section => section.scrollIntoView({block: "start", behavior: "instant"}));
+  await expect.poll(() => page.locator("#guide-avatar").evaluate(avatar =>
+    avatar.getAnimations().some(animation =>
+      (animation.effect as KeyframeEffect)?.getKeyframes().some(frame => String(frame.transform).includes("-360deg"))
+    )
+  )).toBe(true);
 });
