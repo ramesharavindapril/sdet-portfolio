@@ -186,3 +186,22 @@ test("light is the default even on a dark system and a manual choice persists", 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("the static server keeps Sarvam credentials private", async ({request}) => {
+  const response = await request.get("./.env");
+  expect(response.status()).toBe(404);
+});
+
+test("portrait plays the published cloned voice and hides the transcript", async ({page, request}) => {
+  const manifest = await (await request.get("./assets/media.json")).json();
+  test.skip(!manifest.avatarAudio, "Cloned avatar audio has not been generated");
+  await page.goto("./");
+  const audioResponse = page.waitForResponse(response => response.url().endsWith("/assets/audio/avatar.mp3"));
+  await page.getByRole("button", {name: /Meet Ramesh/}).click();
+  expect((await audioResponse).ok()).toBe(true);
+  const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
+  await expect(dialog.getByText("Speaking · Ramesh’s cloned voice")).toBeVisible();
+  await expect(dialog.locator("#avatar-transcript")).toBeHidden();
+  await dialog.getByRole("button", {name: "Stop speaking"}).click();
+  await expect(dialog.getByRole("button", {name: "Hear introduction again"})).toBeVisible();
+});

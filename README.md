@@ -4,7 +4,7 @@ A recruiter-facing portfolio covering StreamGuard, AI-assisted quality engineeri
 
 ## Preview locally
 
-Run `python3 -m http.server 8000` in this directory and visit `http://localhost:8000`.
+Run `python3 scripts/preview.py 8000` in this directory and visit `http://127.0.0.1:8000`.
 
 ## Hosting
 
@@ -29,6 +29,16 @@ Place the avatar assets in `assets/video/`:
 - `intro.vtt` for English WebVTT captions.
 
 In `assets/media.json`, add each delivered narration ID to the `audio` array and set `intro`, `poster`, and `captions` to `true` as their files arrive. This lets the static site skip network requests for missing files. Commit the media and manifest together. The guided tour plays available clips in the original section order and lets visitors opt out of following the sections.
+
+## Generating the portrait introduction with Sarvam
+
+With Node.js 22 or newer, fill in `SARVAM_API_KEY` and `SARVAM_VOICE_ID` in the ignored local `.env`. Use the saved cloned voice ID from your Sarvam workspace. Run this one-time generation command from the repository root:
+
+```sh
+node --env-file=.env scripts/generate-avatar-audio.mjs
+```
+
+Sarvam bills the generation per character. The script reads the portrait transcript from `index.html`, writes `assets/audio/avatar.mp3`, and enables it in `assets/media.json`. Publish the generated MP3 and manifest together. The portfolio plays the static MP3, and site visitors never call Sarvam.
 
 ## Browser tests
 
