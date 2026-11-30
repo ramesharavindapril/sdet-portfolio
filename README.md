@@ -33,3 +33,9 @@ In `assets/media.json`, add each delivered narration ID to the `audio` array and
 ## Browser tests
 
 Run `npm ci`, `npx playwright install chromium`, and `npm test`. Playwright starts a local static server. Tests use silent fixture audio and cover both themes at 360 px. For a manual preview with media and résumé data, use the local HTTP server above.
+
+To run the same suite against GitHub Pages, set the base URL with a trailing slash:
+
+```sh
+PORTFOLIO_TEST_URL=https://ramesharavindapril.github.io/sdet-portfolio/ npm test
+```

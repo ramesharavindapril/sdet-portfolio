@@ -28,7 +28,7 @@ test("missing narration is disabled and transcripts are readable", async ({page}
   const errors: string[] = [];
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("button", {name: /Audio coming soon/})).toHaveCount(7);
   await expect(page.getByRole("button", {name: "Guided tour"})).toBeDisabled();
   await page.getByText("Transcript", {exact: true}).first().click();
@@ -38,7 +38,7 @@ test("missing narration is disabled and transcripts are readable", async ({page}
 
 test("only the selected narration plays", async ({page}) => {
   await enableNarration(page);
-  await page.goto("/");
+  await page.goto("./");
   const intro = page.locator('[data-narration="hero"] button');
   const work = page.locator('[data-narration="work"] button');
   await intro.click();
@@ -50,7 +50,7 @@ test("only the selected narration plays", async ({page}) => {
 
 test("guided tour can pause, resume, skip and stop", async ({page}) => {
   await enableNarration(page);
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", {name: "Guided tour"}).click();
   await expect(page.locator("#tour-status")).toContainText("Introduction");
   await page.locator("#tour-pause").click();
@@ -66,7 +66,7 @@ test("guided tour can pause, resume, skip and stop", async ({page}) => {
 
 test("avatar modal traps focus and returns it after Escape", async ({page}) => {
   await page.route("**/assets/media.json", route => route.fulfill({json: {intro: false, audio: []}}));
-  await page.goto("/");
+  await page.goto("./");
   const trigger = page.getByRole("button", {name: "Meet Ramesh"});
   await trigger.click();
   const dialog = page.getByRole("dialog", {name: "Meet Ramesh"});
@@ -81,7 +81,7 @@ test("avatar modal traps focus and returns it after Escape", async ({page}) => {
 });
 
 test("skim mode persists across reloads", async ({page}) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", {name: "Skim mode (30s)"}).click();
   await page.reload();
   await expect(page.locator("#skim-summary")).toBeVisible();
@@ -92,7 +92,7 @@ test("skim mode persists across reloads", async ({page}) => {
 });
 
 test("role fit reorders and restores existing content", async ({page}) => {
-  await page.goto("/");
+  await page.goto("./");
   const skill = page.locator(".skill-grid dt").first();
   await expect(skill).toHaveText("Test automation");
   const ai = page.getByRole("button", {name: "AI-assisted QA", exact: true});
@@ -105,7 +105,7 @@ test("role fit reorders and restores existing content", async ({page}) => {
 });
 
 test("command palette finds a fuzzy command and opens it from the keyboard", async ({page}) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.keyboard.press("Control+k");
   const input = page.getByRole("searchbox", {name: "Search commands"});
   await expect(input).toBeFocused();
@@ -120,7 +120,7 @@ test("command palette finds a fuzzy command and opens it from the keyboard", asy
 });
 
 test("twin answers suggested and typed questions", async ({page}) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", {name: "Biggest win?"}).click();
   await expect(page.locator("#twin-answer")).toContainText("under 30 minutes");
   await page.getByRole("button", {name: "Why Playwright?"}).click();
@@ -132,7 +132,7 @@ test("twin answers suggested and typed questions", async ({page}) => {
 
 test("mobile layout and both themes pass axe", async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
-  await page.goto("/");
+  await page.goto("./");
   const theme = page.getByRole("button", {name: "Light theme"});
   await expect(page.locator(".narration button")).toHaveCount(7);
   for (const mode of ["light", "dark"]) {
@@ -141,4 +141,27 @@ test("mobile layout and both themes pass axe", async ({page}) => {
     const report = await new AxeBuilder({page}).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(report.violations.map(({id, nodes}) => ({id, nodes: nodes.map(node => node.target)}))).toEqual([]);
   }
+});
+
+test("live assets and both QA demos work on mobile without browser errors", async ({page, request}) => {
+  await page.setViewportSize({width: 360, height: 800});
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto("./");
+  const portrait = page.getByRole("img", {name: "Portrait of Ramesh Aravind"});
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.locator("#scenario").selectOption("timing");
+  await expect(page.locator("#demo-status")).toHaveText("2 of 4 sample checks need review.");
+  for (const [scenario, verdict] of [["contract", "Hold"], ["ui", "Ship"], ["flaky", "Hold"]]) {
+    await page.locator("#agent-scenario").selectOption(scenario);
+    await page.locator("#agent-run").click();
+    await expect(page.locator("#release-verdict")).toHaveText(`Verdict: ${verdict}`);
+    await expect(page.locator("#release-evidence li")).toHaveCount(3);
+  }
+  const pdfLink = await page.getByRole("link", {name: "Download résumé (PDF)"}).first().getAttribute("href");
+  const pdf = await request.get(new URL(pdfLink!, page.url()).href);
+  expect(pdf.ok()).toBe(true);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  expect(errors).toEqual([]);
 });
