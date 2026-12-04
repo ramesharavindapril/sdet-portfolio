@@ -74,7 +74,8 @@ dd { margin: .4rem 0 0; }
 }
 @media (max-width: 640px) {
   .shell { width: calc(100% - 2rem); }
-  .site-header { flex-wrap: wrap; padding-block: .65rem; gap: .35rem 1rem; }
+  .site-header { flex-wrap: wrap; padding-block: .5rem; gap: .35rem .75rem; }
+  .masthead button { padding: .3rem .55rem; font-size: .85rem; }
   nav { order: 1; flex-basis: 100%; }
   .hero, .job, .case-layout, .ai-case { grid-template-columns: 1fr; }
 }
@@ -265,6 +266,7 @@ button:disabled { cursor: default; }
 dialog {
   background: var(--base); color: var(--text); border: 1px solid var(--line);
   border-radius: .8rem; padding: 1.2rem; width: min(42rem, calc(100% - 2rem));
+  max-height: min(85vh, 38rem); overflow: auto;
 }
 dialog::backdrop { background: #050810d9; }
 dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
@@ -318,11 +320,12 @@ dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
 }
 #testing, #twin { scroll-margin-top: 8rem; }
 @media (max-width: 640px) {
-  section[id], footer[id], #testing, #twin { scroll-margin-top: 11rem; }
+  .masthead { position: static; }
+  section[id], footer[id], #testing, #twin { scroll-margin-top: 2rem; }
 }
 
 .portfolio-guide {
-  --pet-width: clamp(5rem, 12vw, 6.5rem);
+  --pet-width: clamp(3.6rem, 8vw, 4.75rem);
   --pet-margin: .65rem;
   position: fixed;
   inset-inline: 0;
@@ -330,7 +333,23 @@ dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
   z-index: 4;
   pointer-events: none;
 }
-.guide-lane { width: calc(100% - 2 * var(--pet-margin)); margin-inline: var(--pet-margin); }
+.guide-lane { width: calc(100% - 2 * var(--pet-margin) - 2rem); margin-inline: var(--pet-margin); }
+.guide-dismiss {
+  pointer-events: auto;
+  position: fixed;
+  right: .65rem;
+  bottom: max(.65rem, env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--base);
+  color: var(--text);
+  font: 700 .95rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
 .guide-avatar {
   pointer-events: auto;
   display: grid;
@@ -384,6 +403,7 @@ dialog h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-bottom: .6rem; }
     animation: none;
     background-position: 0 100%;
   }
+  .guide-lane:hover,
   .guide-lane:focus-within:has(:focus-visible) { animation-play-state: paused; }
   @keyframes pet-roam {
     0%, 100% { transform: translateX(0); }

@@ -1,3 +1,5 @@
+const guide = document.querySelector("#portfolio-guide");
+const dismiss = document.querySelector("#guide-dismiss");
 const avatar = document.querySelector("#guide-avatar");
 const body = avatar.querySelector(".guide-body");
 const label = avatar.querySelector(".guide-label");
@@ -150,6 +152,12 @@ introVideo.addEventListener("play", () => {
   pending = undefined;
   stopVoice();
   status.textContent = "";
+});
+dismiss?.addEventListener("click", () => {
+  muted = true;
+  pending = undefined;
+  stopVoice();
+  guide.hidden = true;
 });
 audio.addEventListener("ended", stopVoice);
 motion.addEventListener("change", () => {
